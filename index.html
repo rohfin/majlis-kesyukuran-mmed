@@ -203,123 +203,22 @@
                     class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldRich text-songketLight font-cinzel text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase shadow-lg border border-songketGold transition-all cursor-pointer">
                     Jana Pautan Peribadi
                 </button>
-
-                <!-- Google Sheet Backend Sync Controls for Lecturers -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    <button id="loadLecturersBtn" type="button"
-                        class="py-2.5 px-4 rounded-xl bg-white hover:bg-emeraldDeep/5 text-emeraldDeep font-cinzel text-xs font-semibold tracking-wider uppercase border border-songketDark/40 transition-all cursor-pointer disabled:opacity-60">
-                        ↻ Muat Dari Google Sheet
-                    </button>
-                    <button id="saveLecturersBtn" type="button"
-                        class="py-2.5 px-4 rounded-xl bg-songketGold hover:bg-songketDark text-white font-cinzel text-xs font-semibold tracking-wider uppercase shadow transition-all cursor-pointer disabled:opacity-60">
-                        ☁ Simpan ke Google Sheet
-                    </button>
-                </div>
-                <p id="sheetSyncStatus" class="text-xs text-center text-emeraldDeep/70 hidden"></p>
-
-                <!-- Collapsible Google Apps Script Reference for Organizer -->
-                <details class="rounded-xl bg-emeraldDeep/5 border border-songketDark/20 p-3 text-xs text-emeraldDeep/85">
-                    <summary class="cursor-pointer font-cinzel font-semibold uppercase tracking-wider text-songketDark">
-                        Panduan &amp; Kod Backend Google Apps Script (Tab "Pensyarah" + RSVP)
-                    </summary>
-                    <p class="mt-2 leading-relaxed">
-                        Salin kod di bawah dan tampal ke dalam <strong>Extensions → Apps Script</strong> di Google Sheet anda, kemudian klik <strong>Deploy → Manage deployments → Edit (ikon pensel) → Version: New version → Deploy</strong>. Tab <code>Pensyarah</code> akan dicipta secara automatik.
-                    </p>
-                    <button id="copyAppsScriptBtn" type="button"
-                        class="mt-2.5 px-3 py-1.5 rounded-lg bg-emeraldDeep text-songketLight text-xs font-medium hover:bg-emeraldRich cursor-pointer">
-                        Salin Kod Google Apps Script
-                    </button>
-                    <pre id="appsScriptCode" class="mt-2 p-3 rounded-lg bg-emeraldDeep text-parchment/95 text-[11px] overflow-x-auto leading-relaxed">function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) ? e.parameter.action : 'rsvp';
-
-  if (action === 'lecturers') {
-    var sheet = ss.getSheetByName('Pensyarah');
-    if (!sheet) {
-      return ContentService.createTextOutput(JSON.stringify([]))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    var data = sheet.getDataRange().getValues();
-    var lecturers = [];
-    for (var i = 1; i &lt; data.length; i++) {
-      if (data[i][0]) {
-        lecturers.push({
-          name: String(data[i][0]).trim(),
-          dept: data[i][1] ? String(data[i][1]).trim() : ''
-        });
-      }
-    }
-    return ContentService.createTextOutput(JSON.stringify(lecturers))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-
-  var rsvpSheet = ss.getSheets()[0];
-  var rsvpData = rsvpSheet.getDataRange().getValues();
-  var rows = [];
-  for (var j = 1; j &lt; rsvpData.length; j++) {
-    if (rsvpData[j][1]) {
-      rows.push({
-        timestamp: rsvpData[j][0],
-        name: rsvpData[j][1],
-        status: rsvpData[j][2],
-        count: rsvpData[j][3],
-        wish: rsvpData[j][4]
-      });
-    }
-  }
-  return ContentService.createTextOutput(JSON.stringify(rows))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) ? e.parameter.action : 'rsvp';
-
-  if (action === 'saveLecturers') {
-    var sheet = ss.getSheetByName('Pensyarah');
-    if (!sheet) {
-      sheet = ss.insertSheet('Pensyarah');
-    }
-    sheet.clearContents();
-    sheet.appendRow(['Nama Pensyarah', 'Jabatan / Institusi', 'Pautan Jemputan', 'Dikemas Kini']);
-
-    var list = JSON.parse(e.parameter.lecturers || '[]');
-    var now = new Date();
-    for (var i = 0; i &lt; list.length; i++) {
-      sheet.appendRow([
-        list[i].name || '',
-        list[i].dept || '',
-        list[i].url || '',
-        now
-      ]);
-    }
-    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', count: list.length }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-
-  var rsvpSheet = ss.getSheets()[0];
-  rsvpSheet.appendRow([
-    new Date(),
-    e.parameter.name || '',
-    e.parameter.status || '',
-    e.parameter.count || '0',
-    e.parameter.wish || '',
-    e.parameter.dept || ''
-  ]);
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
-                </details>
             </div>
 
             <div id="generatedLinksContainer" class="mt-6 space-y-3 hidden">
-                <div class="flex items-center justify-between border-t border-songketDark/20 pt-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-songketDark/20 pt-4">
                     <h3 class="font-cinzel text-xs uppercase tracking-[0.2em] text-songketDark font-semibold">
                         Senarai Pautan Dijana (<span id="generatedCount">0</span>)
+                        <span class="block sm:inline text-[11px] font-sans normal-case tracking-normal text-emeraldDeep/60 font-normal">• Disimpan secara automatik</span>
                     </h3>
-                    <button id="copyAllLinksBtn" class="text-xs font-semibold text-emeraldDeep underline hover:text-songketDark cursor-pointer">
-                        Salin Semua Pautan
-                    </button>
+                    <div class="flex items-center gap-3">
+                        <button id="copyAllLinksBtn" type="button" class="text-xs font-semibold text-emeraldDeep underline hover:text-songketDark cursor-pointer">
+                            Salin Semua Pautan
+                        </button>
+                        <button id="clearSavedLinksBtn" type="button" class="text-xs font-semibold text-red-700 underline hover:text-red-900 cursor-pointer">
+                            Padam Senarai
+                        </button>
+                    </div>
                 </div>
                 <div id="generatedLinksList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
             </div>
@@ -1013,46 +912,43 @@ function doPost(e) {
             }
 
             // Organizer Bulk Link Generator (?jana=1 or ?admin=1)
+            const STORAGE_KEYS = {
+                baseUrl: 'mmed_usm_base_url',
+                defaultDept: 'mmed_usm_default_dept',
+                rawNames: 'mmed_usm_lecturer_raw',
+                entries: 'mmed_usm_generated_entries'
+            };
+
             const adminModal = document.getElementById('adminGenerator');
             const closeAdminBtn = document.getElementById('closeAdminBtn');
             const baseUrlInput = document.getElementById('baseUrlInput');
             const defaultDeptInput = document.getElementById('defaultDeptInput');
             const lecturerNamesInput = document.getElementById('lecturerNamesInput');
             const generateLinksBtn = document.getElementById('generateLinksBtn');
-            const loadLecturersBtn = document.getElementById('loadLecturersBtn');
-            const saveLecturersBtn = document.getElementById('saveLecturersBtn');
-            const sheetSyncStatus = document.getElementById('sheetSyncStatus');
-            const copyAppsScriptBtn = document.getElementById('copyAppsScriptBtn');
-            const appsScriptCode = document.getElementById('appsScriptCode');
             const generatedLinksContainer = document.getElementById('generatedLinksContainer');
             const generatedLinksList = document.getElementById('generatedLinksList');
             const generatedCount = document.getElementById('generatedCount');
             const copyAllLinksBtn = document.getElementById('copyAllLinksBtn');
-
-            function setSyncStatus(message) {
-                if (!sheetSyncStatus) return;
-                sheetSyncStatus.textContent = message;
-                sheetSyncStatus.classList.remove('hidden');
-            }
-
-            if (copyAppsScriptBtn && appsScriptCode) {
-                copyAppsScriptBtn.addEventListener('click', () => {
-                    copyTextToClipboard(appsScriptCode.textContent);
-                    showToast('Kod Google Apps Script telah disalin!');
-                });
-            }
-
-            if (closeAdminBtn && adminModal) {
-                closeAdminBtn.addEventListener('click', () => {
-                    adminModal.classList.add('hidden');
-                });
-            }
+            const clearSavedLinksBtn = document.getElementById('clearSavedLinksBtn');
 
             let generatedEntries = [];
+            let clearConfirmTimeout = null;
+
+            function saveGeneratorState() {
+                try {
+                    if (baseUrlInput) localStorage.setItem(STORAGE_KEYS.baseUrl, baseUrlInput.value);
+                    if (defaultDeptInput) localStorage.setItem(STORAGE_KEYS.defaultDept, defaultDeptInput.value);
+                    if (lecturerNamesInput) localStorage.setItem(STORAGE_KEYS.rawNames, lecturerNamesInput.value);
+                    localStorage.setItem(STORAGE_KEYS.entries, JSON.stringify(generatedEntries));
+                } catch (err) {
+                    // Ignore storage quota errors in restricted browsing modes
+                }
+            }
 
             function buildPersonalUrl(base, name, dept) {
+                const cleanBase = (base || '').trim().replace(/\?.*$/, '');
                 const cleanDept = (dept || '').trim();
-                let url = `${base}?to=${encodeURIComponent(name)}`;
+                let url = `${cleanBase}?to=${encodeURIComponent(name)}`;
                 if (cleanDept && cleanDept !== DEFAULT_DEPARTMENT) {
                     url += `&dept=${encodeURIComponent(cleanDept)}`;
                 }
@@ -1064,30 +960,22 @@ function doPost(e) {
                 return `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
             }
 
-            function getEffectiveBaseUrl() {
-                const typed = (baseUrlInput && baseUrlInput.value || '').trim().replace(/\?.*$/, '');
-                if (typed) return typed;
-                return window.location.origin !== 'null'
-                    ? `${window.location.origin}${window.location.pathname}`
-                    : 'https://jemputan-mmed-usm.netlify.app/';
-            }
-
-            function renderGeneratedEntries(items, base) {
-                if (!generatedLinksList) return;
+            function renderGeneratedEntries() {
+                if (!generatedLinksList || !generatedLinksContainer) return;
                 generatedLinksList.innerHTML = '';
-                generatedEntries = [];
 
-                items.forEach((item) => {
-                    const name = (item.name || '').trim();
-                    if (!name) return;
-                    const initialDept = (item.dept || '').trim() || DEFAULT_DEPARTMENT;
+                if (generatedEntries.length === 0) {
+                    generatedLinksContainer.classList.add('hidden');
+                    if (generatedCount) generatedCount.textContent = '0';
+                    return;
+                }
 
-                    const entry = {
-                        name,
-                        dept: initialDept,
-                        url: buildPersonalUrl(base, name, initialDept)
-                    };
-                    generatedEntries.push(entry);
+                const currentBase = (baseUrlInput && baseUrlInput.value.trim()) || '';
+
+                generatedEntries.forEach((entry, index) => {
+                    if (currentBase) {
+                        entry.url = buildPersonalUrl(currentBase, entry.name, entry.dept);
+                    }
 
                     const row = document.createElement('div');
                     row.className = 'p-3.5 rounded-xl bg-emeraldDeep/5 border border-songketDark/20 flex flex-col gap-2.5';
@@ -1100,7 +988,7 @@ function doPost(e) {
 
                     const title = document.createElement('p');
                     title.className = 'font-semibold text-sm text-emeraldDeep truncate';
-                    title.textContent = name;
+                    title.textContent = entry.name;
 
                     const linkText = document.createElement('p');
                     linkText.className = 'text-xs text-emeraldDeep/65 truncate';
@@ -1118,23 +1006,36 @@ function doPost(e) {
                     copyBtn.textContent = 'Salin Pautan';
                     copyBtn.addEventListener('click', () => {
                         copyTextToClipboard(entry.url);
-                        showToast(`Pautan untuk ${name} disalin!`);
+                        showToast(`Pautan untuk ${entry.name} disalin!`);
                     });
 
                     const waBtn = document.createElement('a');
-                    waBtn.href = buildWhatsAppUrl(name, entry.url);
+                    waBtn.href = buildWhatsAppUrl(entry.name, entry.url);
                     waBtn.target = '_blank';
                     waBtn.rel = 'noopener noreferrer';
                     waBtn.className = 'px-3 py-1.5 rounded-lg bg-songketGold text-white text-xs font-medium hover:bg-songketDark';
                     waBtn.textContent = 'WhatsApp';
 
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.title = 'Buang pensyarah ini';
+                    removeBtn.className = 'px-2 py-1.5 rounded-lg bg-red-700/10 text-red-800 text-xs font-semibold hover:bg-red-700/20 cursor-pointer';
+                    removeBtn.textContent = '✕';
+                    removeBtn.addEventListener('click', () => {
+                        generatedEntries.splice(index, 1);
+                        saveGeneratorState();
+                        renderGeneratedEntries();
+                        showToast(`${entry.name} dibuang daripada senarai.`);
+                    });
+
                     actions.appendChild(copyBtn);
                     actions.appendChild(waBtn);
+                    actions.appendChild(removeBtn);
 
                     topRow.appendChild(info);
                     topRow.appendChild(actions);
 
-                    // Editable Department Field for this Lecturer
+                    // Editable Department Field for this Lecturer (persists automatically on change)
                     const deptRow = document.createElement('div');
                     deptRow.className = 'flex flex-col sm:flex-row sm:items-center gap-1.5';
 
@@ -1144,15 +1045,16 @@ function doPost(e) {
 
                     const deptInput = document.createElement('input');
                     deptInput.type = 'text';
-                    deptInput.value = initialDept;
+                    deptInput.value = entry.dept;
                     deptInput.placeholder = DEFAULT_DEPARTMENT;
                     deptInput.className = 'w-full px-3 py-1.5 rounded-lg bg-white border border-songketDark/30 text-xs text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold';
 
                     deptInput.addEventListener('input', () => {
                         entry.dept = deptInput.value.trim() || DEFAULT_DEPARTMENT;
-                        entry.url = buildPersonalUrl(base, entry.name, entry.dept);
+                        entry.url = buildPersonalUrl(baseUrlInput ? baseUrlInput.value : currentBase, entry.name, entry.dept);
                         linkText.textContent = entry.url;
                         waBtn.href = buildWhatsAppUrl(entry.name, entry.url);
+                        saveGeneratorState();
                     });
 
                     deptRow.appendChild(deptLabel);
@@ -1164,123 +1066,73 @@ function doPost(e) {
                 });
 
                 if (generatedCount) generatedCount.textContent = generatedEntries.length;
-                if (generatedLinksContainer) {
-                    generatedLinksContainer.classList.toggle('hidden', generatedEntries.length === 0);
-                }
+                generatedLinksContainer.classList.remove('hidden');
             }
 
-            async function loadLecturersFromSheet(silent = false) {
-                if (!GOOGLE_SHEET_WEB_APP_URL) return;
-                if (loadLecturersBtn) {
-                    loadLecturersBtn.disabled = true;
-                    loadLecturersBtn.textContent = 'Memuat...';
-                }
+            function loadGeneratorState() {
                 try {
-                    const response = await fetch(`${GOOGLE_SHEET_WEB_APP_URL}?action=lecturers`);
-                    if (!response.ok) throw new Error('Network response not ok');
-                    const rows = await response.json();
-                    if (Array.isArray(rows) && rows.length > 0) {
-                        const base = getEffectiveBaseUrl();
-                        if (lecturerNamesInput) {
-                            lecturerNamesInput.value = rows
-                                .map((r) => (r.dept && r.dept !== DEFAULT_DEPARTMENT ? `${r.name} | ${r.dept}` : r.name))
-                                .join('\n');
+                    const savedBaseUrl = localStorage.getItem(STORAGE_KEYS.baseUrl);
+                    const savedDefaultDept = localStorage.getItem(STORAGE_KEYS.defaultDept);
+                    const savedRawNames = localStorage.getItem(STORAGE_KEYS.rawNames);
+                    const savedEntriesRaw = localStorage.getItem(STORAGE_KEYS.entries);
+
+                    if (baseUrlInput) {
+                        if (savedBaseUrl) {
+                            baseUrlInput.value = savedBaseUrl;
+                        } else {
+                            const cleanUrl = window.location.origin !== 'null'
+                                ? `${window.location.origin}${window.location.pathname}`
+                                : '';
+                            baseUrlInput.value = cleanUrl;
                         }
-                        renderGeneratedEntries(rows, base);
-                        setSyncStatus(`Berjaya memuatkan ${rows.length} rekod pensyarah dari Google Sheet.`);
-                        if (!silent) showToast(`${rows.length} rekod pensyarah dimuatkan dari Google Sheet!`);
-                    } else if (!silent) {
-                        setSyncStatus('Tiada rekod pensyarah ditemui di tab "Pensyarah" lagi.');
-                        showToast('Tiada rekod pensyarah disimpan di Google Sheet lagi.');
+                    }
+
+                    if (defaultDeptInput && savedDefaultDept) {
+                        defaultDeptInput.value = savedDefaultDept;
+                    }
+
+                    if (lecturerNamesInput && savedRawNames) {
+                        lecturerNamesInput.value = savedRawNames;
+                    }
+
+                    if (savedEntriesRaw) {
+                        const parsed = JSON.parse(savedEntriesRaw);
+                        if (Array.isArray(parsed)) {
+                            generatedEntries = parsed;
+                            renderGeneratedEntries();
+                        }
                     }
                 } catch (err) {
-                    if (!silent) {
-                        setSyncStatus('Gagal memuat dari Google Sheet. Pastikan Apps Script telah dikemas kini.');
-                        showToast('Gagal memuat dari Google Sheet. Sila kemas kini Google Apps Script anda.');
-                    }
-                } finally {
-                    if (loadLecturersBtn) {
-                        loadLecturersBtn.disabled = false;
-                        loadLecturersBtn.textContent = '↻ Muat Dari Google Sheet';
-                    }
-                }
-            }
-
-            async function saveLecturersToSheet() {
-                const base = (baseUrlInput && baseUrlInput.value || '').trim().replace(/\?.*$/, '');
-                if (!base) {
-                    showToast('Sila masukkan pautan utama laman web jemputan anda dahulu.');
-                    return;
-                }
-
-                // If user typed names but hasn't clicked Generate yet, parse them automatically
-                if (generatedEntries.length === 0 && lecturerNamesInput && lecturerNamesInput.value.trim()) {
-                    const defaultDept = (defaultDeptInput && defaultDeptInput.value.trim()) || DEFAULT_DEPARTMENT;
-                    const parsed = lecturerNamesInput.value
-                        .split('\n')
-                        .map((line) => line.trim())
-                        .filter(Boolean)
-                        .map((line) => {
-                            const parts = line.split('|');
-                            return {
-                                name: parts[0].trim(),
-                                dept: parts.length > 1 && parts[1].trim() ? parts[1].trim() : defaultDept
-                            };
-                        });
-                    renderGeneratedEntries(parsed, base);
-                }
-
-                if (generatedEntries.length === 0) {
-                    showToast('Tiada senarai pensyarah untuk disimpan.');
-                    return;
-                }
-
-                if (saveLecturersBtn) {
-                    saveLecturersBtn.disabled = true;
-                    saveLecturersBtn.textContent = 'Menyimpan...';
-                }
-
-                try {
-                    const formData = new FormData();
-                    formData.append('action', 'saveLecturers');
-                    formData.append('lecturers', JSON.stringify(generatedEntries));
-
-                    await fetch(GOOGLE_SHEET_WEB_APP_URL, {
-                        method: 'POST',
-                        body: formData,
-                        mode: 'no-cors'
-                    });
-
-                    setSyncStatus(`Disimpan! ${generatedEntries.length} pensyarah telah dihantar ke tab "Pensyarah" di Google Sheet.`);
-                    showToast(`${generatedEntries.length} nama & jabatan pensyarah berjaya disimpan ke Google Sheet!`);
-                } catch (err) {
-                    setSyncStatus('Ralat semasa menyimpan ke Google Sheet.');
-                    showToast('Maaf, gagal menyimpan ke Google Sheet. Sila cuba lagi.');
-                } finally {
-                    if (saveLecturersBtn) {
-                        saveLecturersBtn.disabled = false;
-                        saveLecturersBtn.textContent = '☁ Simpan ke Google Sheet';
-                    }
+                    // Ignore storage read errors
                 }
             }
 
             if (adminModal && (urlParams.get('jana') === '1' || urlParams.get('admin') === '1')) {
                 adminModal.classList.remove('hidden');
-                if (baseUrlInput) {
-                    const cleanUrl = window.location.origin !== 'null'
-                        ? `${window.location.origin}${window.location.pathname}`
-                        : '';
-                    baseUrlInput.value = cleanUrl;
-                }
-                loadLecturersFromSheet(true);
+                loadGeneratorState();
             }
 
-            if (loadLecturersBtn) {
-                loadLecturersBtn.addEventListener('click', () => loadLecturersFromSheet(false));
+            if (baseUrlInput) {
+                baseUrlInput.addEventListener('input', () => {
+                    saveGeneratorState();
+                    if (generatedEntries.length > 0) {
+                        renderGeneratedEntries();
+                    }
+                });
             }
 
-            if (saveLecturersBtn) {
-                saveLecturersBtn.addEventListener('click', saveLecturersToSheet);
+            if (defaultDeptInput) {
+                defaultDeptInput.addEventListener('input', saveGeneratorState);
+            }
+
+            if (lecturerNamesInput) {
+                lecturerNamesInput.addEventListener('input', saveGeneratorState);
+            }
+
+            if (closeAdminBtn && adminModal) {
+                closeAdminBtn.addEventListener('click', () => {
+                    adminModal.classList.add('hidden');
+                });
             }
 
             if (generateLinksBtn && lecturerNamesInput && generatedLinksList) {
@@ -1301,16 +1153,32 @@ function doPost(e) {
                         return;
                     }
 
-                    const items = lines.map((line) => {
+                    // Preserve previously edited departments for matching lecturer names
+                    const existingDeptMap = new Map(
+                        generatedEntries.map((item) => [item.name.toLowerCase(), item.dept])
+                    );
+
+                    const nextEntries = [];
+                    lines.forEach((line) => {
                         const parts = line.split('|');
-                        return {
-                            name: parts[0].trim(),
-                            dept: parts.length > 1 && parts[1].trim() ? parts[1].trim() : defaultDept
-                        };
+                        const name = parts[0].trim();
+                        if (!name) return;
+
+                        const explicitDept = (parts.length > 1 && parts[1].trim()) ? parts[1].trim() : '';
+                        const preservedDept = existingDeptMap.get(name.toLowerCase());
+                        const resolvedDept = explicitDept || preservedDept || defaultDept;
+
+                        nextEntries.push({
+                            name,
+                            dept: resolvedDept,
+                            url: buildPersonalUrl(base, name, resolvedDept)
+                        });
                     });
 
-                    renderGeneratedEntries(items, base);
-                    showToast(`${generatedEntries.length} pautan jemputan peribadi berjaya dijana!`);
+                    generatedEntries = nextEntries;
+                    saveGeneratorState();
+                    renderGeneratedEntries();
+                    showToast(`${generatedEntries.length} pautan jemputan peribadi dijana & disimpan!`);
                 });
             }
 
@@ -1325,6 +1193,36 @@ function doPost(e) {
                 });
             }
 
+            if (clearSavedLinksBtn) {
+                clearSavedLinksBtn.addEventListener('click', () => {
+                    if (clearSavedLinksBtn.dataset.confirming !== 'true') {
+                        clearSavedLinksBtn.dataset.confirming = 'true';
+                        clearSavedLinksBtn.textContent = 'Klik Sekali Lagi untuk Padam';
+                        clearTimeout(clearConfirmTimeout);
+                        clearConfirmTimeout = setTimeout(() => {
+                            clearSavedLinksBtn.dataset.confirming = 'false';
+                            clearSavedLinksBtn.textContent = 'Padam Senarai';
+                        }, 3500);
+                        return;
+                    }
+
+                    clearTimeout(clearConfirmTimeout);
+                    clearSavedLinksBtn.dataset.confirming = 'false';
+                    clearSavedLinksBtn.textContent = 'Padam Senarai';
+
+                    generatedEntries = [];
+                    if (lecturerNamesInput) lecturerNamesInput.value = '';
+                    try {
+                        localStorage.removeItem(STORAGE_KEYS.rawNames);
+                        localStorage.removeItem(STORAGE_KEYS.entries);
+                    } catch (err) {
+                        // Ignore storage errors
+                    }
+                    renderGeneratedEntries();
+                    showToast('Semua senarai pautan yang disimpan telah dipadam.');
+                });
+            }
+
             // ---------------------------------------------------------
             // 1. Toast Notification Helper (Replaces alert())
             // ---------------------------------------------------------
@@ -1336,79 +1234,73 @@ function doPost(e) {
                 toastEl.textContent = message;
                 toastEl.classList.remove('opacity-0', 'pointer-events-none');
                 toastEl.classList.add('opacity-100');
+
                 clearTimeout(toastTimer);
                 toastTimer = setTimeout(() => {
                     toastEl.classList.remove('opacity-100');
                     toastEl.classList.add('opacity-0', 'pointer-events-none');
-                }, 4000);
+                }, 3500);
             }
 
             // ---------------------------------------------------------
-            // 2. Scroll Progress Bar & Scroll-Triggered Reveal Animations
+            // 2. Scroll Progress Bar & Slow Tirai Songket Veil Reveal
             // ---------------------------------------------------------
             const scrollProgress = document.getElementById('scrollProgress');
             const veilLeft = document.getElementById('veilLeft');
             const veilRight = document.getElementById('veilRight');
             const veilClasp = document.getElementById('veilClasp');
             const veilContent = document.getElementById('veilContent');
-            const songketVeilStage = document.getElementById('songketVeilStage');
 
-            // Smoothly part the Songket Melayu veil as the user scrolls down
-            function updateSongketVeil() {
+            function updateScrollEffects() {
                 const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
 
-                // Update top progress bar
-                if (scrollProgress) {
-                    const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                    const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-                    scrollProgress.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+                // Top scroll bar
+                if (scrollProgress && docHeight > 0) {
+                    const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+                    scrollProgress.style.width = `${pct}%`;
                 }
 
-                if (!veilLeft || !veilRight) return;
-
-                // Opens slowly and progressively between 20px and 420px of scrolling down
+                // Gradual Tirai Songket opening between 20px and 420px scroll
                 const startScroll = 20;
                 const endScroll = 420;
-                const rawProgress = (scrollTop - startScroll) / (endScroll - startScroll);
-                const clamped = Math.min(1, Math.max(0, rawProgress));
-                // Smooth sine ease-in-out for a slow, heavy songket curtain glide
-                const eased = -(Math.cos(Math.PI * clamped) - 1) / 2;
+                const rawProgress = Math.min(1, Math.max(0, (scrollTop - startScroll) / (endScroll - startScroll)));
+                // Smooth sine ease-in-out curve
+                const eased = -(Math.cos(Math.PI * rawProgress) - 1) / 2;
 
-                veilLeft.style.transform = `translateX(${-eased * 104}%)`;
-                veilRight.style.transform = `translateX(${eased * 104}%)`;
-
-                if (veilClasp) {
-                    const claspOpacity = Math.max(0, 1 - eased * 1.8);
-                    veilClasp.style.opacity = claspOpacity.toFixed(3);
-                    veilClasp.style.pointerEvents = claspOpacity < 0.05 ? 'none' : 'auto';
+                if (veilLeft) {
+                    veilLeft.style.transform = `translateX(-${eased * 102}%)`;
                 }
-
+                if (veilRight) {
+                    veilRight.style.transform = `translateX(${eased * 102}%)`;
+                }
+                if (veilClasp) {
+                    const claspOpacity = Math.max(0, 1 - eased * 1.45);
+                    veilClasp.style.opacity = claspOpacity.toFixed(3);
+                    veilClasp.style.pointerEvents = claspOpacity < 0.08 ? 'none' : 'auto';
+                }
                 if (veilContent) {
-                    veilContent.style.opacity = (0.35 + eased * 0.65).toFixed(3);
-                    veilContent.style.transform = `scale(${(0.95 + eased * 0.05).toFixed(4)})`;
+                    const contentOpacity = 0.35 + eased * 0.65;
+                    const contentScale = 0.95 + eased * 0.05;
+                    veilContent.style.opacity = contentOpacity.toFixed(3);
+                    veilContent.style.transform = `scale(${contentScale.toFixed(4)})`;
                 }
             }
 
-            let veilTicking = false;
-            window.addEventListener('scroll', () => {
-                if (!veilTicking) {
-                    window.requestAnimationFrame(() => {
-                        updateSongketVeil();
-                        veilTicking = false;
-                    });
-                    veilTicking = true;
-                }
-            }, { passive: true });
-            updateSongketVeil();
+            window.addEventListener('scroll', updateScrollEffects, { passive: true });
+            updateScrollEffects();
 
-            // Tapping/clicking the closed Songket veil smoothly scrolls to part it
-            if (veilClasp && songketVeilStage) {
+            // Tap/click on Songket clasp smoothly scrolls down to open the veil
+            if (veilClasp) {
                 veilClasp.addEventListener('click', () => {
-                    window.scrollTo({ top: 435, behavior: 'smooth' });
+                    window.scrollTo({ top: 430, behavior: 'smooth' });
                 });
             }
 
-            const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+            // ---------------------------------------------------------
+            // 3. Scroll-Triggered Reveal Animations (IntersectionObserver)
+            // ---------------------------------------------------------
+            const revealTargets = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
             if ('IntersectionObserver' in window) {
                 const observer = new IntersectionObserver((entries, obs) => {
                     entries.forEach((entry) => {
@@ -1417,15 +1309,15 @@ function doPost(e) {
                             obs.unobserve(entry.target);
                         }
                     });
-                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+                }, { threshold: 0.12 });
 
-                revealElements.forEach((el) => observer.observe(el));
+                revealTargets.forEach((el) => observer.observe(el));
             } else {
-                revealElements.forEach((el) => el.classList.add('is-visible'));
+                revealTargets.forEach((el) => el.classList.add('is-visible'));
             }
 
             // ---------------------------------------------------------
-            // 3. Live Countdown Timer (17 Disember 2026, 12:00 PM MYT)
+            // 4. Live Countdown Timer (17 Disember 2026, 12:00 PM)
             // ---------------------------------------------------------
             const countdownEl = document.getElementById('countdownDisplay');
             const eventDate = new Date('2026-12-17T12:00:00+08:00').getTime();
@@ -1433,183 +1325,128 @@ function doPost(e) {
             function updateCountdown() {
                 if (!countdownEl) return;
                 const now = Date.now();
-                const diff = eventDate - now;
+                const distance = eventDate - now;
 
-                if (diff <= 0) {
-                    countdownEl.textContent = 'Majlis Sedang / Telah Berlangsung';
+                if (distance <= 0) {
+                    countdownEl.textContent = 'Majlis Sedang Berlangsung / Telah Selesai';
                     return;
                 }
 
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-                const minutes = Math.floor((diff / (1000 * 60)) % 60);
-                const seconds = Math.floor((diff / 1000) % 60);
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
                 countdownEl.textContent = `${days} Hari • ${hours} Jam • ${minutes} Minit • ${seconds} Saat`;
             }
+
             updateCountdown();
             setInterval(updateCountdown, 1000);
 
             // ---------------------------------------------------------
-            // 4. Subtle Floating Orange/Gold Dust Canvas Particles
-            // ---------------------------------------------------------
-            const canvas = document.getElementById('goldDustCanvas');
-            if (canvas && canvas.getContext) {
-                const ctx = canvas.getContext('2d');
-                let particles = [];
-
-                function resizeCanvas() {
-                    canvas.width = window.innerWidth;
-                    canvas.height = window.innerHeight;
-                    const count = Math.min(45, Math.floor((canvas.width * canvas.height) / 28000));
-                    particles = Array.from({ length: count }, () => ({
-                        x: Math.random() * canvas.width,
-                        y: Math.random() * canvas.height,
-                        r: Math.random() * 2 + 0.7,
-                        vx: (Math.random() - 0.5) * 0.25,
-                        vy: -(Math.random() * 0.35 + 0.1),
-                        alpha: Math.random() * 0.6 + 0.2
-                    }));
-                }
-
-                function animateParticles() {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    for (const p of particles) {
-                        p.x += p.vx;
-                        p.y += p.vy;
-                        if (p.y < -5) {
-                            p.y = canvas.height + 5;
-                            p.x = Math.random() * canvas.width;
-                        }
-                        if (p.x < -5) p.x = canvas.width + 5;
-                        if (p.x > canvas.width + 5) p.x = -5;
-
-                        ctx.beginPath();
-                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(253, 186, 116, ${p.alpha})`;
-                        ctx.fill();
-                    }
-                    requestAnimationFrame(animateParticles);
-                }
-
-                window.addEventListener('resize', resizeCanvas);
-                resizeCanvas();
-                animateParticles();
-            }
-
-            // ---------------------------------------------------------
-            // 5. RSVP Form Submission & Google Sheets Integration
+            // 5. RSVP Form & Google Sheets Integration + Warkah Wall
             // ---------------------------------------------------------
             const rsvpForm = document.getElementById('rsvpForm');
             const rsvpSubmitBtn = document.getElementById('rsvpSubmitBtn');
             const wishesList = document.getElementById('wishesList');
 
-            function renderWishCard(name, status, count, wish) {
-                if (!wishesList) return;
+            function appendWishCard(name, status, wishText) {
+                if (!wishesList || !wishText || !wishText.trim()) return;
+
                 const card = document.createElement('div');
-                card.className = 'p-4 rounded-xl bg-white border border-songketGold/40 shadow-sm transition-all';
+                card.className = 'p-4 rounded-xl bg-white/90 border border-songketDark/20 shadow-sm';
 
                 const header = document.createElement('div');
                 header.className = 'flex items-center justify-between gap-2 mb-1';
 
-                const nameEl = document.createElement('span');
-                nameEl.className = 'font-semibold text-sm text-emeraldDeep';
-                nameEl.textContent = name;
+                const author = document.createElement('span');
+                author.className = 'font-semibold text-sm text-emeraldDeep';
+                author.textContent = name;
 
                 const badge = document.createElement('span');
                 badge.className = status === 'Hadir'
-                    ? 'text-[11px] px-2.5 py-0.5 rounded-full bg-emeraldDeep text-songketLight font-medium'
-                    : 'text-[11px] px-2.5 py-0.5 rounded-full bg-maroonClassic/15 text-maroonClassic font-medium';
-                badge.textContent = status === 'Hadir' ? `Hadir (${count})` : 'Tidak Hadir';
+                    ? 'text-[11px] px-2 py-0.5 rounded-full bg-songketGold/20 text-songketDark font-medium'
+                    : 'text-[11px] px-2 py-0.5 rounded-full bg-emeraldDeep/10 text-emeraldRich font-medium';
+                badge.textContent = status;
 
-                header.appendChild(nameEl);
+                header.appendChild(author);
                 header.appendChild(badge);
 
                 const body = document.createElement('p');
                 body.className = 'font-garamond italic text-base text-emeraldDeep/85';
-                body.textContent = `"${wish}"`;
+                body.textContent = `"${wishText.trim()}"`;
 
                 card.appendChild(header);
                 card.appendChild(body);
                 wishesList.prepend(card);
             }
 
+            // Load existing wishes from Google Sheets if supported by the Apps Script GET endpoint
             async function loadWishesFromSheet() {
-                if (!GOOGLE_SHEET_WEB_APP_URL || GOOGLE_SHEET_WEB_APP_URL.includes('PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE')) {
-                    return;
-                }
+                if (!GOOGLE_SHEET_WEB_APP_URL) return;
                 try {
                     const response = await fetch(GOOGLE_SHEET_WEB_APP_URL);
                     if (!response.ok) return;
-                    const rows = await response.json();
-                    if (Array.isArray(rows)) {
-                        rows.forEach((row) => {
-                            if (row.name) {
-                                const fallbackWish = row.status === 'Hadir'
-                                    ? 'Insya-Allah akan hadir memeriahkan majlis kesyukuran ini.'
-                                    : 'Mohon maaf tidak dapat hadir. Semoga majlis berjalan dengan lancar.';
-                                renderWishCard(row.name, row.status || 'Hadir', row.count || '1', row.wish || fallbackWish);
-                            }
-                        });
-                    }
+                    const data = await response.json();
+                    const rows = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+                    rows.forEach((row) => {
+                        const rName = row.Nama || row.nama || '';
+                        const rStatus = row.Status || row.status || 'Hadir';
+                        const rWish = row.Ucapan || row.ucapan || '';
+                        if (rName && rWish) {
+                            appendWishCard(rName, rStatus, rWish);
+                        }
+                    });
                 } catch (err) {
-                    // Fail silently if offline or sheet not yet deployed
+                    // Silently ignore if GET endpoint is not configured for CORS JSON
                 }
             }
+
             loadWishesFromSheet();
 
-            if (rsvpForm && wishesList) {
+            if (rsvpForm) {
                 rsvpForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
-                    const nameInput = document.getElementById('guestName');
-                    const statusInput = document.getElementById('guestStatus');
-                    const countInput = document.getElementById('guestCount');
-                    const wishInput = document.getElementById('guestWish');
 
-                    const name = nameInput.value.trim();
-                    const status = statusInput.value;
-                    const count = status === 'Hadir' ? countInput.value : '0';
-                    const wish = wishInput.value.trim() || (status === 'Hadir'
-                        ? 'Insya-Allah akan hadir memeriahkan majlis kesyukuran ini.'
-                        : 'Mohon maaf tidak dapat hadir. Semoga majlis berjalan dengan lancar.');
+                    const name = (document.getElementById('guestName').value || '').trim();
+                    const status = document.getElementById('guestStatus').value;
+                    const count = document.getElementById('guestCount').value;
+                    const wish = (document.getElementById('guestWish').value || '').trim();
 
-                    if (!name) return;
+                    if (!name) {
+                        showToast('Sila masukkan nama dan gelaran anda.');
+                        return;
+                    }
 
                     if (rsvpSubmitBtn) {
                         rsvpSubmitBtn.disabled = true;
-                        rsvpSubmitBtn.textContent = 'Menghantar...';
+                        rsvpSubmitBtn.textContent = 'Menghantar Pengesahan...';
                     }
 
-                    const isConfigured = GOOGLE_SHEET_WEB_APP_URL && !GOOGLE_SHEET_WEB_APP_URL.includes('PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE');
+                    const payload = {
+                        Timestamp: new Date().toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur' }),
+                        Nama: name,
+                        Jabatan: invitedDept || DEFAULT_DEPARTMENT,
+                        Status: status,
+                        Bilangan: count,
+                        Ucapan: wish
+                    };
 
                     try {
-                        if (isConfigured) {
-                            const formData = new FormData();
-                            formData.append('name', name);
-                            formData.append('status', status);
-                            formData.append('count', count);
-                            formData.append('wish', wish);
-                            formData.append('dept', invitedDept || (invitedGuest ? DEFAULT_DEPARTMENT : ''));
+                        await fetch(GOOGLE_SHEET_WEB_APP_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: {
+                                'Content-Type': 'text/plain;charset=utf-8'
+                            },
+                            body: JSON.stringify(payload)
+                        });
 
-                            await fetch(GOOGLE_SHEET_WEB_APP_URL, {
-                                method: 'POST',
-                                body: formData,
-                                mode: 'no-cors'
-                            });
-                        }
-
-                        renderWishCard(name, status, count, wish);
-                        rsvpForm.reset();
-                        if (invitedGuest) {
-                            nameInput.value = invitedGuest;
-                        }
-                        showToast(
-                            isConfigured
-                                ? `Terima kasih, ${name}! Pengesahan kehadiran anda telah disimpan.`
-                                : `Terima kasih, ${name}! (Sila masukkan URL Google Apps Script untuk simpan ke Google Sheets.)`
-                        );
+                        appendWishCard(name, status, wish);
+                        document.getElementById('guestWish').value = '';
+                        showToast('Terima kasih! Pengesahan kehadiran anda telah direkodkan.');
                     } catch (err) {
-                        showToast('Maaf, berlaku ralat semasa menghantar. Sila cuba sebentar lagi.');
+                        showToast('Maaf, berlaku ralat rangkaian. Sila cuba sebentar lagi.');
                     } finally {
                         if (rsvpSubmitBtn) {
                             rsvpSubmitBtn.disabled = false;
@@ -1625,50 +1462,122 @@ function doPost(e) {
             const musicToggle = document.getElementById('musicToggle');
             const musicIcon = document.getElementById('musicIcon');
             const musicLabel = document.getElementById('musicLabel');
-            let isPlaying = false;
-            let synth = null;
-            let loop = null;
+            let isPlayingMusic = false;
+            let chimeLoop = null;
+            let chimeSynth = null;
 
             if (musicToggle) {
                 musicToggle.addEventListener('click', async () => {
                     try {
                         if (typeof Tone === 'undefined') {
-                            showToast('Alunan audio tidak tersedia buat masa ini.');
+                            showToast('Alunan audio tidak tersedia pada pelayar ini.');
                             return;
                         }
-                        if (!isPlaying) {
-                            await Tone.start();
-                            if (!synth) {
-                                synth = new Tone.PolySynth(Tone.Synth, {
-                                    oscillator: { type: 'sine' },
-                                    envelope: { attack: 0.4, decay: 0.8, sustain: 0.3, release: 2.2 }
-                                }).toDestination();
-                                synth.volume.value = -16;
 
-                                const notes = ['D4', 'E4', 'F#4', 'A4', 'B4', 'D5', 'B4', 'A4'];
-                                let idx = 0;
-                                loop = new Tone.Loop((time) => {
-                                    synth.triggerAttackRelease(notes[idx % notes.length], '2n', time);
-                                    idx++;
-                                }, '1.2s');
+                        if (!isPlayingMusic) {
+                            await Tone.start();
+                            if (!chimeSynth) {
+                                chimeSynth = new Tone.PolySynth(Tone.Synth, {
+                                    oscillator: { type: 'sine' },
+                                    envelope: { attack: 0.4, decay: 0.8, sustain: 0.2, release: 2.2 },
+                                    volume: -18
+                                }).toDestination();
+
+                                // Malay Asli / Gamelan-inspired pentatonic notes
+                                const notes = ['D4', 'F4', 'G4', 'A4', 'C5', 'D5', 'A4', 'G4'];
+                                let step = 0;
+
+                                chimeLoop = new Tone.Loop((time) => {
+                                    const note = notes[step % notes.length];
+                                    chimeSynth.triggerAttackRelease(note, '2n', time);
+                                    step++;
+                                }, '2n');
                             }
-                            loop.start(0);
+
+                            Tone.Transport.bpm.value = 64;
+                            chimeLoop.start(0);
                             Tone.Transport.start();
-                            isPlaying = true;
+                            isPlayingMusic = true;
                             if (musicIcon) musicIcon.textContent = '🔊';
                             if (musicLabel) musicLabel.textContent = 'Henti Alunan';
-                            showToast('Alunan klasik dimainkan.');
+                            showToast('Alunan muzik klasik dimainkan.');
                         } else {
                             Tone.Transport.stop();
-                            if (loop) loop.stop();
-                            isPlaying = false;
+                            if (chimeLoop) chimeLoop.stop();
+                            isPlayingMusic = false;
                             if (musicIcon) musicIcon.textContent = '🎵';
                             if (musicLabel) musicLabel.textContent = 'Alunan Klasik';
                         }
                     } catch (err) {
-                        showToast('Tidak dapat memainkan audio pada pelayar ini.');
+                        showToast('Tidak dapat memainkan audio.');
                     }
                 });
+            }
+
+            // ---------------------------------------------------------
+            // 7. Decorative Floating Gold & Orange Dust Canvas
+            // ---------------------------------------------------------
+            const canvas = document.getElementById('goldDustCanvas');
+            if (canvas && canvas.getContext) {
+                const ctx = canvas.getContext('2d');
+                let particles = [];
+
+                function resizeCanvas() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+
+                function initParticles() {
+                    const count = Math.min(45, Math.floor((window.innerWidth * window.innerHeight) / 28000));
+                    particles = Array.from({ length: count }, () => ({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        radius: Math.random() * 2 + 0.8,
+                        speedY: -(Math.random() * 0.35 + 0.12),
+                        speedX: (Math.random() - 0.5) * 0.25,
+                        alpha: Math.random() * 0.6 + 0.25,
+                        isOrange: Math.random() > 0.35
+                    }));
+                }
+
+                function animateParticles() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    particles.forEach((p) => {
+                        p.x += p.speedX;
+                        p.y += p.speedY;
+
+                        if (p.y < -10) {
+                            p.y = canvas.height + 10;
+                            p.x = Math.random() * canvas.width;
+                        }
+                        if (p.x < -10) p.x = canvas.width + 10;
+                        if (p.x > canvas.width + 10) p.x = -10;
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                        ctx.fillStyle = p.isOrange
+                            ? `rgba(249, 115, 22, ${p.alpha})`
+                            : `rgba(255, 255, 255, ${p.alpha * 0.7})`;
+                        ctx.fill();
+                    });
+                    requestAnimationFrame(animateParticles);
+                }
+
+                window.addEventListener('resize', () => {
+                    resizeCanvas();
+                    initParticles();
+                });
+
+                window.addEventListener('load', () => {
+                    resizeCanvas();
+                    initParticles();
+                    animateParticles();
+                });
+
+                // Run immediately in case window load already fired
+                resizeCanvas();
+                initParticles();
+                animateParticles();
             }
         })();
     </script>
