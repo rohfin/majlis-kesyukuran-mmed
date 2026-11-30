@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jemputan Majlis Kesyukuran | MMed Family Medicine USM (Part I, II, III)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tone.js for optional gentle Malay pentatonic ambient chime -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Google Fonts: Cinzel, Cormorant Garamond, Great Vibes, and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Theme Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emeraldDeep: '#1A0B2E',
+                        emeraldRich: '#291247',
+                        emeraldSoft: '#3D1C69',
+                        songketGold: '#F97316',
+                        songketLight: '#FDBA74',
+                        songketDark: '#C2410C',
+                        parchment: '#FFFFFF',
+                        maroonClassic: '#4C1D7A'
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        garamond: ['Cormorant Garamond', 'serif'],
+                        script: ['Great Vibes', 'cursive'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Minimal Custom Styles for Scroll Animations & Songket Background Motif -->
+    <style>
+        /* Subtle Songket diamond weave pattern */
+        .bg-songket {
+            background-color: #1A0B2E;
+            background-image: 
+                radial-gradient(rgba(249, 115, 22, 0.14) 1px, transparent 1px),
+                radial-gradient(rgba(255, 255, 255, 0.07) 1px, #1A0B2E 1px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+        }
+
+        /* Scroll Reveal Base States */
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 2.5s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-36px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 2.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(36px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 2.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.92);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 2.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Active State triggered by IntersectionObserver */
+        .is-visible {
+            opacity: 1 !important;
+            transform: translate(0, 0) scale(1) !important;
+        }
+
+        /* Gentle Floating Animation for Ornaments */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+
+        /* Orange & White Shimmer Text */
+        @keyframes shimmerGold {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .text-gold-shimmer {
+            background: linear-gradient(90deg, #EA580C 0%, #FFFFFF 45%, #FB923C 55%, #EA580C 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmerGold 6s linear infinite;
+        }
+
+        /* Songket Melayu Veil (Tirai Songket) Fabric & Weave */
+        .songket-fabric {
+            background-color: #240C3F;
+        }
+
+        .songket-drapery {
+            background-image: linear-gradient(
+                90deg,
+                rgba(16, 5, 30, 0.58) 0%,
+                rgba(76, 29, 122, 0.08) 24%,
+                rgba(16, 5, 30, 0.36) 52%,
+                rgba(255, 255, 255, 0.05) 76%,
+                rgba(16, 5, 30, 0.58) 100%
+            );
+        }
+
+        .veil-panel {
+            will-change: transform, opacity;
+            transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #veilContent {
+            will-change: transform, opacity;
+            transition: transform 1.2s ease-out, opacity 1.2s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-songket text-parchment font-sans antialiased overflow-x-hidden selection:bg-songketGold selection:text-emeraldDeep">
+
+    <!-- Top Gold Scroll Progress Bar -->
+    <div class="fixed top-0 left-0 w-full h-1 z-50 bg-emeraldDeep/60">
+        <div id="scrollProgress" class="h-full bg-gradient-to-r from-songketDark via-songketLight to-songketGold w-0 transition-all duration-100"></div>
+    </div>
+
+    <!-- Floating Ambient Music Toggle Button (Melayu Pentatonic Chime) -->
+    <button id="musicToggle" aria-label="Mainkan atau hentikan alunan muzik" 
+        class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-emeraldRich/90 border border-songketGold/60 text-songketLight shadow-lg shadow-black/40 backdrop-blur-md hover:bg-emeraldSoft hover:scale-105 transition-all cursor-pointer">
+        <span id="musicIcon" class="text-lg">🎵</span>
+        <span id="musicLabel" class="text-xs font-medium tracking-wider uppercase hidden sm:inline">Alunan Klasik</span>
+    </button>
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl bg-emeraldRich border border-songketGold text-songketLight text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 text-center max-w-[90vw]">
+    </div>
+
+    <!-- Subtle Decorative Gold Canvas Particles -->
+    <canvas id="goldDustCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-45"></canvas>
+
+    <!-- ========================================================= -->
+    <!-- HIDDEN ORGANIZER PANEL: BULK LINK GENERATOR (?jana=1)     -->
+    <!-- ========================================================= -->
+    <div id="adminGenerator" class="hidden fixed inset-0 z-50 bg-emeraldDeep/95 backdrop-blur-md overflow-y-auto p-4 sm:p-8">
+        <div class="max-w-3xl mx-auto rounded-3xl bg-parchment text-emeraldDeep p-6 sm:p-8 shadow-2xl border-2 border-songketGold">
+            <div class="flex items-start justify-between gap-4 border-b border-songketDark/20 pb-4 mb-6">
+                <div>
+                    <p class="font-cinzel text-xs uppercase tracking-[0.2em] text-songketDark font-semibold">Mod Penganjur</p>
+                    <h2 class="font-cinzel text-xl sm:text-2xl font-bold text-emeraldDeep mt-1">Penjana Pautan Jemputan Pensyarah</h2>
+                    <p class="text-sm text-emeraldDeep/75 mt-1">Masukkan senarai nama pensyarah (satu nama setiap baris) untuk menjana pautan jemputan peribadi &amp; butang WhatsApp.</p>
+                </div>
+                <button id="closeAdminBtn" class="px-3 py-1.5 rounded-lg bg-emeraldDeep/10 hover:bg-emeraldDeep/20 text-emeraldDeep text-xs font-semibold cursor-pointer">
+                    Tutup ✕
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="baseUrlInput" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1">
+                        Pautan Utama Laman Web Jemputan Anda
+                    </label>
+                    <input type="url" id="baseUrlInput" placeholder="https://jemputan-mmed-usm.netlify.app/"
+                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-songketDark/40 text-sm text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold">
+                </div>
+
+                <div>
+                    <label for="defaultDeptInput" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1">
+                        Jabatan / Institusi Lalai (Default)
+                    </label>
+                    <input type="text" id="defaultDeptInput" value="Jabatan Perubatan Keluarga, Universiti Sains Malaysia"
+                        placeholder="Jabatan Perubatan Keluarga, Universiti Sains Malaysia"
+                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-songketDark/40 text-sm text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold">
+                </div>
+
+                <div>
+                    <label for="lecturerNamesInput" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1">
+                        Senarai Nama Pensyarah (Satu Nama Setiap Baris)
+                    </label>
+                    <p class="text-xs text-emeraldDeep/70 mb-1.5">
+                        Tip: Anda juga boleh terus nyatakan jabatan berbeza menggunakan tanda <code class="px-1 py-0.5 rounded bg-emeraldDeep/10 font-mono">|</code> (cth: <em>Dr. Ali | Klinik Kesihatan Wakaf Bharu</em>), atau sunting jabatan setiap pensyarah selepas dijana.
+                    </p>
+                    <textarea id="lecturerNamesInput" rows="6" placeholder="Prof. Dr. Ahmad Bin Ali&#10;Prof. Madya Dr. Siti Aminah | Jabatan Perubatan, USM&#10;Dr. Nurul Huda Binti Hassan | Klinik Kesihatan Kubang Kerian"
+                        class="w-full px-4 py-3 rounded-xl bg-white border border-songketDark/40 text-sm text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold"></textarea>
+                </div>
+
+                <button id="generateLinksBtn"
+                    class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldRich text-songketLight font-cinzel text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase shadow-lg border border-songketGold transition-all cursor-pointer">
+                    Jana Pautan Peribadi
+                </button>
+            </div>
+
+            <div id="generatedLinksContainer" class="mt-6 space-y-3 hidden">
+                <div class="flex items-center justify-between border-t border-songketDark/20 pt-4">
+                    <h3 class="font-cinzel text-xs uppercase tracking-[0.2em] text-songketDark font-semibold">
+                        Senarai Pautan Dijana (<span id="generatedCount">0</span>)
+                    </h3>
+                    <button id="copyAllLinksBtn" class="text-xs font-semibold text-emeraldDeep underline hover:text-songketDark cursor-pointer">
+                        Salin Semua Pautan
+                    </button>
+                </div>
+                <div id="generatedLinksList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Invitation Container -->
+    <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- ========================================================= -->
+        <!-- SECTION 1: HERO & PANTUN JEMPUTAN KHAS PARA PENSYARAH     -->
+        <!-- ========================================================= -->
+        <section id="hero" class="relative min-h-[92vh] flex flex-col justify-center items-center text-center p-6 sm:p-12 rounded-3xl bg-gradient-to-b from-emeraldRich/95 via-emeraldDeep/95 to-emeraldRich/95 border border-songketGold/50 shadow-2xl shadow-black/60 overflow-hidden">
+            
+            <!-- Traditional Malay Kerawang Corner Ornaments (Inline SVG) -->
+            <svg class="absolute top-3 left-3 w-14 h-14 sm:w-20 sm:h-20 text-songketGold/60 pointer-events-none" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5,95 L5,25 Q5,5 25,5 L95,5" />
+                <path d="M14,85 L14,30 Q14,14 30,14 L85,14" stroke-dasharray="4 3" />
+                <circle cx="24" cy="24" r="5" fill="currentColor" opacity="0.6" />
+                <path d="M24,14 C34,14 34,34 24,34 C14,34 14,14 24,14 Z" opacity="0.4" />
+            </svg>
+            <svg class="absolute top-3 right-3 w-14 h-14 sm:w-20 sm:h-20 text-songketGold/60 pointer-events-none rotate-90" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5,95 L5,25 Q5,5 25,5 L95,5" />
+                <path d="M14,85 L14,30 Q14,14 30,14 L85,14" stroke-dasharray="4 3" />
+                <circle cx="24" cy="24" r="5" fill="currentColor" opacity="0.6" />
+                <path d="M24,14 C34,14 34,34 24,34 C14,34 14,14 24,14 Z" opacity="0.4" />
+            </svg>
+            <svg class="absolute bottom-3 left-3 w-14 h-14 sm:w-20 sm:h-20 text-songketGold/60 pointer-events-none -rotate-90" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5,95 L5,25 Q5,5 25,5 L95,5" />
+                <path d="M14,85 L14,30 Q14,14 30,14 L85,14" stroke-dasharray="4 3" />
+                <circle cx="24" cy="24" r="5" fill="currentColor" opacity="0.6" />
+            </svg>
+            <svg class="absolute bottom-3 right-3 w-14 h-14 sm:w-20 sm:h-20 text-songketGold/60 pointer-events-none rotate-180" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5,95 L5,25 Q5,5 25,5 L95,5" />
+                <path d="M14,85 L14,30 Q14,14 30,14 L85,14" stroke-dasharray="4 3" />
+                <circle cx="24" cy="24" r="5" fill="currentColor" opacity="0.6" />
+            </svg>
+
+            <!-- Personalized Guest Banner (Shown automatically when ?to=Name is in URL) -->
+            <div id="heroPersonalBanner" class="hidden reveal is-visible mb-4 px-5 py-2.5 rounded-full bg-maroonClassic/85 border border-songketGold/70 shadow-lg max-w-full">
+                <p class="font-cinzel text-[10px] sm:text-xs tracking-[0.25em] uppercase text-songketGold">
+                    Jemputan Khas Buat
+                </p>
+                <p id="heroGuestName" class="font-garamond text-xl sm:text-2xl font-semibold text-parchment leading-snug mt-0.5"></p>
+            </div>
+
+            <!-- Bismillah / Salam -->
+            <p class="reveal is-visible text-songketLight/90 font-garamond italic text-lg sm:text-2xl tracking-wide mb-5">
+                Assalamualaikum Warahmatullahi Wabarakatuh &amp; Salam Sejahtera
+            </p>
+
+            <!-- PANTUN ELEMENT AT THE TOP TO INVITE ALL LECTURERS OF FAMILY MEDICINE -->
+            <div class="reveal is-visible w-full max-w-2xl mx-auto mb-8 p-6 sm:p-8 rounded-2xl bg-emeraldDeep/80 border border-songketGold/45 shadow-inner relative">
+                
+                <blockquote class="font-garamond italic text-xl sm:text-2xl md:text-[1.65rem] leading-relaxed text-parchment space-y-1">
+                    <p>Cahaya rembulan menyinari malam,</p>
+                    <p>Indah nian di tepi muara,</p>
+                    <p class="text-songketLight font-semibold">Salam dihulur pembuka kalam,</p>
+                    <p class="text-songketLight font-semibold">Menjemput tuan penyeri acara.</p>
+                </blockquote>
+                <div class="mt-4 flex items-center justify-center gap-3 text-songketGold/70">
+                    
+                </div>
+            </div>
+
+            <!-- Main Event Title with Scroll-Revealed Songket Melayu Veil -->
+            <div id="songketVeilStage" class="reveal is-visible relative w-full max-w-2xl mx-auto rounded-2xl overflow-hidden border border-songketGold/55 bg-emeraldDeep/70 shadow-2xl px-5 py-8 sm:px-10 sm:py-10">
+
+                <!-- Underlying Revealed Content -->
+                <div id="veilContent" class="relative z-10 space-y-3" style="opacity: 0.35; transform: scale(0.95);">
+                    <p class="font-cinzel text-xs sm:text-sm tracking-[0.3em] uppercase text-songketGold">
+                        Jemputan Rasmi
+                    </p>
+                    <h1 class="font-script text-5xl sm:text-7xl md:text-8xl text-gold-shimmer py-2 leading-tight">
+                        Majlis Kesyukuran
+                    </h1>
+                    <h2 class="font-cinzel text-lg sm:text-2xl md:text-3xl font-semibold tracking-wider text-parchment uppercase">
+                        MMed Family Medicine
+                    </h2>
+                    <p class="font-cinzel text-sm sm:text-lg tracking-[0.2em] text-songketLight/90 uppercase">
+                        Universiti Sains Malaysia
+                    </p>
+
+                    <!-- Part I, II, III Pill Badges -->
+                    <div class="pt-4 flex flex-wrap justify-center items-center gap-3">
+                        <span class="px-4 py-1.5 rounded-full bg-maroonClassic/80 border border-songketGold/60 text-songketLight font-cinzel text-xs sm:text-sm tracking-widest shadow">
+                            PART I
+                        </span>
+                        <span class="text-songketGold">✦</span>
+                        <span class="px-4 py-1.5 rounded-full bg-maroonClassic/80 border border-songketGold/60 text-songketLight font-cinzel text-xs sm:text-sm tracking-widest shadow">
+                            PART II
+                        </span>
+                        <span class="text-songketGold">✦</span>
+                        <span class="px-4 py-1.5 rounded-full bg-maroonClassic/80 border border-songketGold/60 text-songketLight font-cinzel text-xs sm:text-sm tracking-widest shadow">
+                            PART III
+                        </span>
+                    </div>
+                    <p class="pt-2 font-cinzel text-xs sm:text-sm tracking-[0.28em] text-songketGold uppercase font-semibold">
+                        NOVEMBER 2026
+                    </p>
+                </div>
+
+                <!-- Shared Woven Songket Pattern Definitions (Inspired by Uploaded Traditional Songket) -->
+                <svg aria-hidden="true" class="absolute w-0 h-0 overflow-hidden" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Band 1: Top Flora Fronds, Diamond Blossoms & Micro Stars -->
+                        <pattern id="songketBandTop" width="48" height="54" patternUnits="userSpaceOnUse">
+                            <rect width="48" height="54" fill="#240C3F"/>
+                            <!-- Micro stars along top edge -->
+                            <g fill="#FDBA74">
+                                <rect x="0" y="3" width="2" height="2"/><rect x="2" y="1" width="2" height="6"/><rect x="4" y="3" width="2" height="2"/>
+                                <rect x="22" y="3" width="2" height="2"/><rect x="24" y="1" width="2" height="6"/><rect x="26" y="3" width="2" height="2"/>
+                            </g>
+                            <!-- Stylized Woven Leaf / Frond Stalk (x=12) -->
+                            <g fill="#FDBA74">
+                                <rect x="11" y="9" width="2" height="43"/>
+                                <rect x="9" y="11" width="2" height="2"/><rect x="13" y="11" width="2" height="2"/>
+                                <rect x="7" y="14" width="2" height="2"/><rect x="15" y="14" width="2" height="2"/>
+                                <rect x="5" y="17" width="4" height="2"/><rect x="15" y="17" width="4" height="2"/>
+                                <rect x="4" y="21" width="5" height="2"/><rect x="15" y="21" width="5" height="2"/>
+                                <rect x="5" y="25" width="4" height="2"/><rect x="15" y="25" width="4" height="2"/>
+                                <rect x="7" y="29" width="2" height="2"/><rect x="15" y="29" width="2" height="2"/>
+                                <rect x="9" y="33" width="2" height="2"/><rect x="13" y="33" width="2" height="2"/>
+                                <!-- Subtle Orange Accent Center Dots -->
+                                <rect x="11" y="17" width="2" height="2" fill="#F97316"/>
+                                <rect x="11" y="23" width="2" height="2" fill="#F97316"/>
+                            </g>
+                            <!-- Alternating Woven Diamond Blossom on Stem (x=36) -->
+                            <g fill="#FFF7ED">
+                                <rect x="35" y="20" width="2" height="32"/>
+                                <rect x="33" y="26" width="6" height="2"/>
+                                <rect x="31" y="29" width="10" height="2"/>
+                                <rect x="29" y="32" width="14" height="2"/>
+                                <rect x="31" y="35" width="10" height="2"/>
+                                <rect x="33" y="38" width="6" height="2"/>
+                                <rect x="33" y="42" width="2" height="2"/><rect x="37" y="42" width="2" height="2"/>
+                                <!-- Inner Dark Purple + Orange Jewel -->
+                                <rect x="33" y="31" width="6" height="4" fill="#240C3F"/>
+                                <rect x="35" y="32" width="2" height="2" fill="#F97316"/>
+                            </g>
+                        </pattern>
+
+                        <!-- Checkerboard Divider Band -->
+                        <pattern id="songketChecker" width="8" height="10" patternUnits="userSpaceOnUse">
+                            <rect width="8" height="10" fill="#240C3F"/>
+                            <rect x="0" y="1" width="8" height="1.5" fill="#F97316"/>
+                            <rect x="0" y="3.5" width="2" height="2" fill="#FFF7ED"/>
+                            <rect x="4" y="3.5" width="2" height="2" fill="#FFF7ED"/>
+                            <rect x="2" y="5.5" width="2" height="2" fill="#FDBA74"/>
+                            <rect x="6" y="5.5" width="2" height="2" fill="#FDBA74"/>
+                            <rect x="0" y="8" width="8" height="1.5" fill="#F97316"/>
+                        </pattern>
+
+                        <!-- Band 2: Alternating Upright & Inverted Stepped Geometric Triangles -->
+                        <pattern id="songketBandTriangles" width="40" height="28" patternUnits="userSpaceOnUse">
+                            <rect width="40" height="28" fill="#240C3F"/>
+                            <!-- Upright Stepped Motif (x=10) -->
+                            <g fill="#FDBA74">
+                                <rect x="9" y="4" width="2" height="4"/>
+                                <rect x="7" y="8" width="6" height="3"/>
+                                <rect x="5" y="11" width="10" height="3"/>
+                                <rect x="3" y="14" width="14" height="3"/>
+                                <rect x="1" y="17" width="18" height="4"/>
+                                <rect x="8" y="12" width="4" height="4" fill="#240C3F"/>
+                                <rect x="9" y="13" width="2" height="2" fill="#F97316"/>
+                                <rect x="5" y="18" width="2" height="2" fill="#240C3F"/>
+                                <rect x="13" y="18" width="2" height="2" fill="#240C3F"/>
+                            </g>
+                            <!-- Inverted Stepped Motif (x=30) -->
+                            <g fill="#FFF7ED">
+                                <rect x="21" y="4" width="18" height="4"/>
+                                <rect x="23" y="8" width="14" height="3"/>
+                                <rect x="25" y="11" width="10" height="3"/>
+                                <rect x="27" y="14" width="6" height="3"/>
+                                <rect x="29" y="17" width="2" height="5"/>
+                                <rect x="25" y="5" width="2" height="2" fill="#240C3F"/>
+                                <rect x="33" y="5" width="2" height="2" fill="#240C3F"/>
+                                <rect x="28" y="9" width="4" height="4" fill="#240C3F"/>
+                                <rect x="29" y="10" width="2" height="2" fill="#F97316"/>
+                            </g>
+                            <rect x="0" y="25.5" width="40" height="1.5" fill="#FDBA74" opacity="0.8"/>
+                        </pattern>
+
+                        <!-- Band 3: Alternating Woven Bowtie-X & 8-Pointed Stars -->
+                        <pattern id="songketBandStars" width="40" height="28" patternUnits="userSpaceOnUse">
+                            <rect width="40" height="28" fill="#240C3F"/>
+                            <!-- Woven Bowtie / X Motif (x=10, y=14) -->
+                            <g fill="#FDBA74">
+                                <rect x="2" y="4" width="6" height="3"/><rect x="12" y="4" width="6" height="3"/>
+                                <rect x="4" y="7" width="4" height="3"/><rect x="12" y="7" width="4" height="3"/>
+                                <rect x="7" y="10" width="6" height="8"/>
+                                <rect x="4" y="18" width="4" height="3"/><rect x="12" y="18" width="4" height="3"/>
+                                <rect x="2" y="21" width="6" height="3"/><rect x="12" y="21" width="6" height="3"/>
+                                <rect x="9" y="13" width="2" height="2" fill="#F97316"/>
+                            </g>
+                            <!-- Woven 8-Pointed Star (x=30, y=14) -->
+                            <g fill="#FFF7ED">
+                                <rect x="29" y="5" width="2" height="18"/>
+                                <rect x="21" y="13" width="18" height="2"/>
+                                <rect x="25" y="9" width="10" height="10"/>
+                                <rect x="27" y="11" width="6" height="6" fill="#240C3F"/>
+                                <rect x="29" y="13" width="2" height="2" fill="#F97316"/>
+                            </g>
+                        </pattern>
+
+                        <!-- Main Body: Interlocking Diamond Lattice with Stepped Spirals, Checkerboards & Cross-Stars -->
+                        <pattern id="songketBodyLattice" width="96" height="96" patternUnits="userSpaceOnUse">
+                            <rect width="96" height="96" fill="#240C3F"/>
+
+                            <!-- Double-Line Woven Diamond Grid -->
+                            <g fill="none" stroke-width="2.6">
+                                <path d="M24 0 L48 24 L24 48 L0 24 Z M72 0 L96 24 L72 48 L48 24 Z M24 48 L48 72 L24 96 L0 72 Z M72 48 L96 72 L72 96 L48 72 Z" stroke="#FDBA74"/>
+                                <path d="M24 5 L43 24 L24 43 L5 24 Z M72 5 L91 24 L72 43 L53 24 Z M24 53 L43 72 L24 91 L5 72 Z M72 53 L91 72 L72 91 L53 72 Z" stroke="#F97316" stroke-width="1.3" stroke-dasharray="3 2"/>
+                            </g>
+
+                            <!-- Stepped Spiral / Siku Keluang inside (24,24), (72,24), (24,72), (72,72) -->
+                            <g fill="none" stroke="#FFF7ED" stroke-width="2.2" stroke-linecap="square">
+                                <!-- Top-left spiral (24,24) -->
+                                <path d="M24 11 L37 24 L24 37 L12 25 L24 15 L32 23 L24 31 L18 25 L24 20 L27 23"/>
+                                <!-- Top-right spiral (72,24) -->
+                                <path d="M72 11 L59 24 L72 37 L84 25 L72 15 L64 23 L72 31 L78 25 L72 20 L69 23"/>
+                                <!-- Bottom-left spiral (24,72) -->
+                                <path d="M24 59 L37 72 L24 85 L12 73 L24 63 L32 71 L24 79 L18 73 L24 68 L27 71"/>
+                                <!-- Bottom-right spiral (72,72) -->
+                                <path d="M72 59 L59 72 L72 85 L84 73 L72 63 L64 71 L72 79 L78 73 L72 68 L69 71"/>
+                            </g>
+
+                            <!-- Center Woven Cross-Star Flower at (48,48) & Corners -->
+                            <g fill="#FDBA74">
+                                <!-- Center (48,48) -->
+                                <rect x="46" y="34" width="4" height="28"/>
+                                <rect x="34" y="46" width="28" height="4"/>
+                                <rect x="42" y="42" width="12" height="12"/>
+                                <rect x="45" y="45" width="6" height="6" fill="#240C3F"/>
+                                <rect x="47" y="47" width="2" height="2" fill="#F97316"/>
+                                <!-- Corner fragments (0,0), (96,0), (0,96), (96,96) -->
+                                <rect x="0" y="0" width="8" height="8"/><rect x="88" y="0" width="8" height="8"/>
+                                <rect x="0" y="88" width="8" height="8"/><rect x="88" y="88" width="8" height="8"/>
+                                <rect x="0" y="0" width="3" height="3" fill="#F97316"/><rect x="93" y="0" width="3" height="3" fill="#F97316"/>
+                                <rect x="0" y="93" width="3" height="3" fill="#F97316"/><rect x="93" y="93" width="3" height="3" fill="#F97316"/>
+                            </g>
+
+                            <!-- Woven Checkerboard Diamonds at (0,48), (96,48), (48,0), (48,96) -->
+                            <g fill="#FFF7ED">
+                                <!-- Left/Right edge checkerboard (0,48) & (96,48) -->
+                                <rect x="0" y="40" width="3" height="3"/><rect x="6" y="40" width="3" height="3"/>
+                                <rect x="3" y="44" width="3" height="3"/><rect x="9" y="44" width="3" height="3"/>
+                                <rect x="0" y="48" width="3" height="3"/><rect x="6" y="48" width="3" height="3"/>
+                                <rect x="3" y="52" width="3" height="3"/><rect x="9" y="52" width="3" height="3"/>
+
+                                <rect x="93" y="40" width="3" height="3"/><rect x="87" y="40" width="3" height="3"/>
+                                <rect x="90" y="44" width="3" height="3"/><rect x="84" y="44" width="3" height="3"/>
+                                <rect x="93" y="48" width="3" height="3"/><rect x="87" y="48" width="3" height="3"/>
+                                <rect x="90" y="52" width="3" height="3"/><rect x="84" y="52" width="3" height="3"/>
+
+                                <!-- Top/Bottom edge checkerboard (48,0) & (48,96) -->
+                                <rect x="42" y="0" width="3" height="3"/><rect x="48" y="0" width="3" height="3"/><rect x="54" y="0" width="3" height="3"/>
+                                <rect x="45" y="4" width="3" height="3"/><rect x="51" y="4" width="3" height="3"/>
+                                <rect x="48" y="8" width="3" height="3"/>
+
+                                <rect x="42" y="93" width="3" height="3"/><rect x="48" y="93" width="3" height="3"/><rect x="54" y="93" width="3" height="3"/>
+                                <rect x="45" y="89" width="3" height="3"/><rect x="51" y="89" width="3" height="3"/>
+                                <rect x="48" y="85" width="3" height="3"/>
+                            </g>
+                        </pattern>
+                    </defs>
+                </svg>
+
+                <!-- Left Songket Melayu Curtain Panel -->
+                <div id="veilLeft" aria-hidden="true" class="veil-panel songket-fabric absolute inset-y-0 left-0 w-1/2 z-20 border-r-2 border-songketGold/90 shadow-[8px_0_25px_rgba(0,0,0,0.65)] overflow-hidden">
+                    <svg class="w-full h-full" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="0" width="100%" height="54" fill="url(#songketBandTop)"/>
+                        <rect x="0" y="54" width="100%" height="10" fill="url(#songketChecker)"/>
+                        <rect x="0" y="64" width="100%" height="28" fill="url(#songketBandTriangles)"/>
+                        <rect x="0" y="92" width="100%" height="28" fill="url(#songketBandStars)"/>
+                        <rect x="0" y="120" width="100%" height="10" fill="url(#songketChecker)"/>
+                        <rect x="0" y="130" width="100%" height="100%" fill="url(#songketBodyLattice)"/>
+                    </svg>
+                    <div class="songket-drapery absolute inset-0 pointer-events-none"></div>
+                </div>
+
+                <!-- Right Songket Melayu Curtain Panel -->
+                <div id="veilRight" aria-hidden="true" class="veil-panel songket-fabric absolute inset-y-0 right-0 w-1/2 z-20 border-l-2 border-songketGold/90 shadow-[-8px_0_25px_rgba(0,0,0,0.65)] overflow-hidden">
+                    <svg class="w-full h-full" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="0" width="100%" height="54" fill="url(#songketBandTop)"/>
+                        <rect x="0" y="54" width="100%" height="10" fill="url(#songketChecker)"/>
+                        <rect x="0" y="64" width="100%" height="28" fill="url(#songketBandTriangles)"/>
+                        <rect x="0" y="92" width="100%" height="28" fill="url(#songketBandStars)"/>
+                        <rect x="0" y="120" width="100%" height="10" fill="url(#songketChecker)"/>
+                        <rect x="0" y="130" width="100%" height="100%" fill="url(#songketBodyLattice)"/>
+                    </svg>
+                    <div class="songket-drapery absolute inset-0 pointer-events-none"></div>
+                </div>
+
+                <!-- Central Malay Songket Clasp & Scroll Prompt -->
+                <div id="veilClasp" class="absolute inset-0 z-30 flex flex-col items-center justify-center p-4 cursor-pointer select-none transition-opacity duration-700">
+                    <div class="px-6 py-4 rounded-2xl bg-emeraldDeep/90 border border-songketGold/80 shadow-2xl backdrop-blur-sm text-center max-w-xs">
+                        <svg class="w-9 h-9 mx-auto mb-2 text-songketLight animate-float" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M30 4 L37 23 L56 30 L37 37 L30 56 L23 37 L4 30 L23 23 Z" fill="rgba(249,115,22,0.25)" stroke="#FDBA74" stroke-width="1.8"/>
+                            <circle cx="30" cy="30" r="6" fill="#F97316"/>
+                            <circle cx="30" cy="30" r="2.5" fill="#FFFFFF"/>
+                        </svg>
+                        <p id="veilGuestName" class="hidden font-cinzel text-xs sm:text-sm text-songketLight font-semibold tracking-wider mb-1"></p>
+                        <p class="font-garamond italic text-base sm:text-lg text-parchment mt-1">
+                            Tatal ke bawah untuk membuka jemputan
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Scroll Down Cue -->
+            <a href="#warkah" class="mt-10 inline-flex flex-col items-center gap-2 text-songketLight/80 hover:text-songketGold transition-colors group">
+                
+                <svg class="w-6 h-6 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </a>
+        </section>
+
+        <!-- Ornamental Divider -->
+        <div class="reveal my-12 flex items-center justify-center gap-4 text-songketGold/70">
+            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-songketGold/50 to-songketGold"></div>
+            <svg class="w-8 h-8" viewBox="0 0 40 40" fill="currentColor">
+                <path d="M20 2 L24 16 L38 20 L24 24 L20 38 L16 24 L2 20 L16 16 Z"/>
+            </svg>
+            <div class="h-px flex-1 bg-gradient-to-l from-transparent via-songketGold/50 to-songketGold"></div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 2: WARKAH JEMPUTAN (FORMAL INVITATION)            -->
+        <!-- ========================================================= -->
+        <section id="warkah" class="reveal rounded-3xl bg-parchment text-emeraldDeep p-7 sm:p-12 shadow-2xl border-2 border-songketGold/70 relative overflow-hidden">
+            <!-- Subtle watermark corner -->
+            <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-songketGold/10 pointer-events-none"></div>
+            <div class="absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-emeraldRich/10 pointer-events-none"></div>
+
+            <div class="text-center max-w-2xl mx-auto space-y-5 relative z-10">
+                <p class="font-cinzel text-xs tracking-[0.28em] uppercase text-songketDark font-semibold">
+                    Dengan Penuh Rasa Hormat &amp; Kesyukuran
+                </p>
+                <h3 class="font-script text-4xl sm:text-5xl text-maroonClassic">
+                    Sekapur Sirih, Seulas Pinang
+                </h3>
+                <p class="font-garamond text-lg sm:text-xl leading-relaxed text-emeraldDeep/90">
+                    Kami, seluruh warga calon <strong>Sarjana Perubatan (Perubatan Keluarga) Part I, II, &amp; III November 2026, Universiti Sains Malaysia</strong>, dengan segala hormat dan takzimnya menjemput:
+                </p>
+                <div class="py-4 px-5 rounded-2xl bg-emeraldDeep text-songketLight border border-songketGold shadow-md">
+                    <p id="warkahRecipientName" class="font-cinzel text-base sm:text-lg tracking-wider font-semibold">
+                        Yang Berbahagia Dato' / Prof. / Prof. Madya / Dr. / Tuan / Puan / Encik / Cik &amp; Seluruh Barisan Pensyarah serta warga Jabatan Perubatan Keluarga
+                    </p>
+                    <p id="warkahRecipientSubtitle" class="hidden font-garamond italic text-sm sm:text-base text-parchment/85 mt-1">
+                        Jabatan Perubatan Keluarga, Universiti Sains Malaysia
+                    </p>
+                </div>
+                <p class="font-garamond text-lg sm:text-xl leading-relaxed text-emeraldDeep/90">
+                    untuk bersama-sama memeriahkan <strong>Majlis Kesyukuran MMed Family Medicine USM</strong> sebagai tanda penghargaan tulus ikhlas atas segala curahan ilmu, bimbingan, doa, dan pengorbanan para pensyarah sepanjang perjalanan akademik serta klinikal kami.
+                </p>
+            </div>
+        </section>
+
+        <!-- Ornamental Divider -->
+        <div class="reveal my-12 flex items-center justify-center gap-4 text-songketGold/70">
+            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-songketGold/50 to-songketGold"></div>
+            <span class="font-cinzel text-xs tracking-[0.3em] uppercase text-songketLight">Butiran Majlis</span>
+            <div class="h-px flex-1 bg-gradient-to-l from-transparent via-songketGold/50 to-songketGold"></div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 3: BUTIRAN MAJLIS (EVENT DETAILS CARDS)           -->
+        <!-- ========================================================= -->
+        <section id="butiran" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+            
+            <!-- Tarikh Card -->
+            <div class="reveal-left rounded-2xl bg-emeraldRich/90 border border-songketGold/45 p-6 sm:p-7 shadow-xl hover:border-songketGold transition-all">
+                <div class="flex items-start gap-4">
+                    <div class="p-3 rounded-xl bg-songketGold/15 border border-songketGold/40 text-songketGold shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-cinzel text-xs uppercase tracking-[0.2em] text-songketGold mb-1">Tarikh</h4>
+                        <p class="font-garamond text-2xl font-semibold text-parchment">Khamis, 17 Disember 2026</p>
+                        <p class="text-sm text-songketLight/80 mt-1">Bersamaan 7 Rejab 1448H</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Masa Card -->
+            <div class="reveal-right rounded-2xl bg-emeraldRich/90 border border-songketGold/45 p-6 sm:p-7 shadow-xl hover:border-songketGold transition-all">
+                <div class="flex items-start gap-4">
+                    <div class="p-3 rounded-xl bg-songketGold/15 border border-songketGold/40 text-songketGold shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-cinzel text-xs uppercase tracking-[0.2em] text-songketGold mb-1">Masa</h4>
+                        <p class="font-garamond text-2xl font-semibold text-parchment">12:00 Tengah Hari – 2:00 Petang</p>
+                        <p class="text-sm text-songketLight/80 mt-1">Ketibaan tetamu bermula 11:45 Pagi</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tempat Card -->
+            <div class="reveal-left rounded-2xl bg-emeraldRich/90 border border-songketGold/45 p-6 sm:p-7 shadow-xl hover:border-songketGold transition-all">
+                <div class="flex items-start gap-4">
+                    <div class="p-3 rounded-xl bg-songketGold/15 border border-songketGold/40 text-songketGold shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <div class="w-full">
+                        <h4 class="font-cinzel text-xs uppercase tracking-[0.2em] text-songketGold mb-1">Tempat</h4>
+                        <p class="font-garamond text-2xl font-semibold text-parchment">Bilik Tutorial 8, Jabatan Perubatan Keluarga</p>
+                        <p class="text-sm text-songketLight/80 mt-1">Pusat Pengajian Sains Perubatan (PPSP), Kampus Kesihatan USM</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tema Pakaian Card -->
+            <div class="reveal-right rounded-2xl bg-gradient-to-br from-maroonClassic/90 to-emeraldRich/95 border border-songketGold/60 p-6 sm:p-7 shadow-xl hover:border-songketLight transition-all">
+                <div class="flex items-start gap-4">
+                    <div class="p-3 rounded-xl bg-songketGold/20 border border-songketGold/50 text-songketLight shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-cinzel text-xs uppercase tracking-[0.2em] text-songketGold mb-1">Tema Pakaian</h4>
+                        <p class="font-garamond text-2xl font-semibold text-songketLight">Melayu Klasik</p>
+                        <p class="text-sm text-parchment/85 mt-1">Baju Melayu Bersamping / Baju Kurung / Kebaya / Songket Klasik</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Countdown Section -->
+        <div class="reveal mt-6 rounded-2xl bg-emeraldRich/75 border border-songketGold/35 p-5 sm:p-6 flex flex-col items-center justify-center text-center">
+            <p class="text-xs font-cinzel uppercase tracking-[0.2em] text-songketGold">Detik Menuju Majlis</p>
+            <div id="countdownDisplay" class="font-cinzel text-lg sm:text-xl text-songketLight mt-1 tracking-wider">
+                Mengira detik...
+            </div>
+        </div>
+
+        <!-- Ornamental Divider -->
+        <div class="reveal my-12 flex items-center justify-center gap-4 text-songketGold/70">
+            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-songketGold/50 to-songketGold"></div>
+            <span class="font-cinzel text-xs tracking-[0.3em] uppercase text-songketLight">Atur Cara Majlis</span>
+            <div class="h-px flex-1 bg-gradient-to-l from-transparent via-songketGold/50 to-songketGold"></div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 4: ATUR CARA MAJLIS (ANIMATED TIMELINE)           -->
+        <!-- ========================================================= -->
+        <section id="aturcara" class="rounded-3xl bg-emeraldRich/85 border border-songketGold/45 p-6 sm:p-10 shadow-2xl">
+            <div class="text-center mb-8 reveal">
+                <h3 class="font-script text-4xl sm:text-5xl text-songketLight">Tentatif Majlis</h3>
+                <p class="text-xs font-cinzel tracking-[0.2em] uppercase text-songketGold mt-1">Susunan Acara Majlis Kesyukuran</p>
+            </div>
+
+            <div class="relative border-l-2 border-songketGold/40 ml-3 sm:ml-6 space-y-7 pl-6 sm:pl-8">
+                <!-- Timeline Item 1 -->
+                <div class="reveal relative">
+                    <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketGold ring-4 ring-emeraldDeep"></span>
+                    <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">11:45 Pagi</span>
+                    <h4 class="font-garamond text-xl sm:text-2xl font-semibold text-parchment">Ketibaan Para Pensyarah &amp; Tetamu Jemputan</h4>
+                    <p class="text-sm text-parchment/75">Pendaftaran, alunan muzik tradisional Melayu &amp; sesi bergambar di ruang klasik.</p>
+                </div>
+
+                <!-- Timeline Item 2 -->
+                <div class="reveal relative">
+                    <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketGold ring-4 ring-emeraldDeep"></span>
+                    <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">12:00 Tengah Hari</span>
+                    <h4 class="font-garamond text-xl sm:text-2xl font-semibold text-parchment">Bacaan Doa Kesyukuran &amp; Ucapan Aluan</h4>
+                    <p class="text-sm text-parchment/75">Bacaan doa selamat diikuti ucapan wakil pelajar MMed Family Medicine Part I, II &amp; III.</p>
+                </div>
+
+                <!-- Timeline Item 3 -->
+                <div class="reveal relative">
+                    <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketGold ring-4 ring-emeraldDeep"></span>
+                    <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">12:15 Tengah Hari</span>
+                    <h4 class="font-garamond text-xl sm:text-2xl font-semibold text-parchment">Ucapan Ketua Jabatan Perubatan Keluarga USM</h4>
+                    <p class="text-sm text-parchment/75">Amanat dan kata-kata semangat buat seluruh warga pascasiswazah.</p>
+                </div>
+
+                <!-- Timeline Item 4 -->
+                <div class="reveal relative">
+                    <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketGold ring-4 ring-emeraldDeep"></span>
+                    <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">12:30 Tengah Hari</span>
+                    <h4 class="font-garamond text-xl sm:text-2xl font-semibold text-parchment">Jamuan Makan Tengah Hari &amp; Santapan Klasik</h4>
+                    <p class="text-sm text-parchment/75">Sajian hidangan warisan Melayu sambil beramah mesra bersama para pensyarah.</p>
+                </div>
+
+                <!-- Timeline Item 5 -->
+                <div class="reveal relative">
+                    <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketGold ring-4 ring-emeraldDeep"></span>
+                    <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">1:30 Petang</span>
+                    <h4 class="font-garamond text-xl sm:text-2xl font-semibold text-parchment">Penyampaian Cenderahati &amp; Sesi Fotografi</h4>
+                    <p class="text-sm text-parchment/75">Tanda ingatan buat para pensyarah &amp; sesi bergambar kenangan bersama.</p>
+                </div>
+
+                <!-- Timeline Item 6 -->
+                <div class="reveal relative">
+                    <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketLight ring-4 ring-emeraldDeep"></span>
+                    <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">2:00 Tengah Hari</span>
+                    <h4 class="font-garamond text-xl sm:text-2xl font-semibold text-parchment">Majlis Bersurai</h4>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ornamental Divider -->
+        <div class="reveal my-12 flex items-center justify-center gap-4 text-songketGold/70">
+            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-songketGold/50 to-songketGold"></div>
+            <span class="font-cinzel text-xs tracking-[0.3em] uppercase text-songketLight">Pengesahan Kehadiran</span>
+            <div class="h-px flex-1 bg-gradient-to-l from-transparent via-songketGold/50 to-songketGold"></div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 5: RSVP & WARKAH UCAPAN                           -->
+        <!-- ========================================================= -->
+        <section id="rsvp" class="reveal-scale rounded-3xl bg-parchment text-emeraldDeep p-6 sm:p-10 shadow-2xl border-2 border-songketGold/70">
+            <div class="text-center mb-8">
+                <h3 class="font-script text-4xl sm:text-5xl text-maroonClassic">Pengesahan Kehadiran</h3>
+                <p class="font-garamond text-lg text-emeraldDeep/80 mt-1">
+                    Mohon jasa baik Yang Berbahagia Tuan/Puan untuk mengesahkan kehadiran bagi memudahkan urusan jamuan.
+                </p>
+            </div>
+
+            <form id="rsvpForm" class="max-w-xl mx-auto space-y-5">
+                <div>
+                    <label for="guestName" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1.5">
+                        Nama &amp; Gelaran (Cth: Prof. Madya Dr. ...)
+                    </label>
+                    <input type="text" id="guestName" required placeholder="Masukkan nama penuh anda"
+                        class="w-full px-4 py-3 rounded-xl bg-white border border-songketDark/40 text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="guestStatus" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1.5">
+                            Status Kehadiran
+                        </label>
+                        <select id="guestStatus"
+                            class="w-full px-4 py-3 rounded-xl bg-white border border-songketDark/40 text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold">
+                            <option value="Hadir">Insya-Allah, Hadir</option>
+                            <option value="Tidak Dapat Hadir">Maaf, Tidak Dapat Hadir</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="guestCount" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1.5">
+                            Bilangan Tetamu
+                        </label>
+                        <select id="guestCount"
+                            class="w-full px-4 py-3 rounded-xl bg-white border border-songketDark/40 text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold">
+                            <option value="1">1 Orang</option>
+                            <option value="2">2 Orang (Bersama Pasangan)</option>
+                            <option value="3">3 Orang</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="guestWish" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1.5">
+                        Ucapan / Doa buat Pelajar Part I, II &amp; III
+                    </label>
+                    <textarea id="guestWish" rows="3" placeholder="Titipkan kata-kata semangat atau doa... (akan dipaparkan di bawah)"
+                        class="w-full px-4 py-3 rounded-xl bg-white border border-songketDark/40 text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold"></textarea>
+                </div>
+
+                <button type="submit" id="rsvpSubmitBtn"
+                    class="w-full py-3.5 rounded-xl bg-emeraldDeep hover:bg-emeraldRich text-songketLight font-cinzel text-sm font-semibold tracking-[0.2em] uppercase shadow-lg border border-songketGold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                    Hantar Pengesahan Kehadiran
+                </button>
+            </form>
+
+            <!-- Warkah & Doa Wall -->
+            <div class="mt-10 pt-8 border-t border-songketDark/25 max-w-2xl mx-auto">
+                <h4 class="font-cinzel text-xs uppercase tracking-[0.25em] text-center text-songketDark font-semibold mb-5">
+                    Warkah &amp; Doa Tetamu
+                </h4>
+                <div id="wishesList" class="space-y-3 max-h-64 overflow-y-auto pr-1">
+                    <!-- Sample initial greeting -->
+                    <div class="p-4 rounded-xl bg-white/90 border border-songketDark/20 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-semibold text-sm text-emeraldDeep">Jawatankuasa Majlis Kesyukuran MMed Family Medicine USM</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emeraldDeep/10 text-emeraldRich font-medium">Penganjur</span>
+                        </div>
+                        <p class="font-garamond italic text-base text-emeraldDeep/85">
+                            "Kehadiran para pensyarah yang amat kami hormati bakal menyerikan lagi majlis kesyukuran ini. Terima kasih atas segala ilmu dan tunjuk ajar."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 6: PENUTUP & PANTUN PENUTUP                       -->
+        <!-- ========================================================= -->
+        <footer class="reveal mt-12 text-center py-10 px-6 rounded-3xl bg-emeraldRich/80 border border-songketGold/40">
+            <blockquote class="font-garamond italic text-lg sm:text-xl text-songketLight/95 max-w-xl mx-auto leading-relaxed">
+                <p>Kalau ada sumur di ladang,</p>
+                <p>Boleh saya menumpang mandi,</p>
+                <p>Kalau ada umur yang panjang,</p>
+                <p>Boleh kita berjumpa lagi.</p>
+            </blockquote>
+
+            <div class="my-6 flex items-center justify-center gap-3 text-songketGold/60">
+                <span class="h-px w-10 bg-songketGold/40"></span>
+                <span>✦</span>
+                <span class="h-px w-10 bg-songketGold/40"></span>
+            </div>
+
+            <p class="font-cinzel text-xs sm:text-sm tracking-[0.2em] uppercase text-songketGold">
+                Majlis Kesyukuran MMed Family Medicine USM
+            </p>
+            <p class="text-xs text-parchment/70 mt-1">
+                Anjuran Bersama Calon Part I, Part II &amp; Part III • Universiti Sains Malaysia
+            </p>
+        </footer>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: PERSONALIZATION, ANIMATIONS, AUDIO & RSVP     -->
+    <!-- ========================================================= -->
+    <script>
+        (function () {
+            'use strict';
+
+            // ---------------------------------------------------------
+            // 0. Personalized Lecturer Name & Department via URL
+            //    (?to=Name&dept=Department)
+            //    & Hidden Organizer Link Generator (?jana=1 or ?admin=1)
+            // ---------------------------------------------------------
+            const DEFAULT_DEPARTMENT = 'Jabatan Perubatan Keluarga, Universiti Sains Malaysia';
+            const urlParams = new URLSearchParams(window.location.search);
+            const invitedGuest = (urlParams.get('to') || urlParams.get('nama') || '').trim();
+            const invitedDept = (urlParams.get('dept') || urlParams.get('jabatan') || '').trim();
+
+            if (invitedGuest) {
+                const heroBanner = document.getElementById('heroPersonalBanner');
+                const heroGuestName = document.getElementById('heroGuestName');
+                const veilGuestName = document.getElementById('veilGuestName');
+                const warkahRecipientName = document.getElementById('warkahRecipientName');
+                const warkahRecipientSubtitle = document.getElementById('warkahRecipientSubtitle');
+                const guestNameInput = document.getElementById('guestName');
+
+                if (heroBanner && heroGuestName) {
+                    heroGuestName.textContent = invitedGuest;
+                    heroBanner.classList.remove('hidden');
+                }
+                if (veilGuestName) {
+                    veilGuestName.textContent = `Khas Buat: ${invitedGuest}`;
+                    veilGuestName.classList.remove('hidden');
+                }
+                if (warkahRecipientName) {
+                    warkahRecipientName.textContent = invitedGuest;
+                }
+                if (warkahRecipientSubtitle) {
+                    warkahRecipientSubtitle.textContent = invitedDept || DEFAULT_DEPARTMENT;
+                    warkahRecipientSubtitle.classList.remove('hidden');
+                }
+                if (guestNameInput) {
+                    guestNameInput.value = invitedGuest;
+                }
+                document.title = `Jemputan Khas: ${invitedGuest} | Majlis Kesyukuran MMed Family Medicine USM`;
+            }
+
+            // Safe Clipboard Helper (Works reliably in iframes)
+            function copyTextToClipboard(text) {
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = text;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.opacity = '0';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.focus();
+                tempTextarea.select();
+                try {
+                    document.execCommand('copy');
+                } catch (err) {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text);
+                    }
+                }
+                document.body.removeChild(tempTextarea);
+            }
+
+            // Organizer Bulk Link Generator (?jana=1 or ?admin=1)
+            const adminModal = document.getElementById('adminGenerator');
+            const closeAdminBtn = document.getElementById('closeAdminBtn');
+            const baseUrlInput = document.getElementById('baseUrlInput');
+            const defaultDeptInput = document.getElementById('defaultDeptInput');
+            const lecturerNamesInput = document.getElementById('lecturerNamesInput');
+            const generateLinksBtn = document.getElementById('generateLinksBtn');
+            const generatedLinksContainer = document.getElementById('generatedLinksContainer');
+            const generatedLinksList = document.getElementById('generatedLinksList');
+            const generatedCount = document.getElementById('generatedCount');
+            const copyAllLinksBtn = document.getElementById('copyAllLinksBtn');
+
+            if (adminModal && (urlParams.get('jana') === '1' || urlParams.get('admin') === '1')) {
+                adminModal.classList.remove('hidden');
+                if (baseUrlInput) {
+                    const cleanUrl = window.location.origin !== 'null'
+                        ? `${window.location.origin}${window.location.pathname}`
+                        : '';
+                    baseUrlInput.value = cleanUrl;
+                }
+            }
+
+            if (closeAdminBtn && adminModal) {
+                closeAdminBtn.addEventListener('click', () => {
+                    adminModal.classList.add('hidden');
+                });
+            }
+
+            let generatedEntries = [];
+
+            function buildPersonalUrl(base, name, dept) {
+                const cleanDept = (dept || '').trim();
+                let url = `${base}?to=${encodeURIComponent(name)}`;
+                if (cleanDept && cleanDept !== DEFAULT_DEPARTMENT) {
+                    url += `&dept=${encodeURIComponent(cleanDept)}`;
+                }
+                return url;
+            }
+
+            function buildWhatsAppUrl(name, personalUrl) {
+                const waMessage = `Assalamualaikum & Salam Sejahtera ${name},\n\nDengan penuh rasa hormat, kami calon MMed Family Medicine (Part I, II & III) USM ingin menjemput tuan/puan ke Majlis Kesyukuran MMed Family Medicine USM pada Khamis, 17 Disember 2026.\n\nSila klik pautan kad jemputan digital khas buat tuan/puan:\n${personalUrl}\n\nTerima kasih.`;
+                return `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
+            }
+
+            if (generateLinksBtn && lecturerNamesInput && generatedLinksList) {
+                generateLinksBtn.addEventListener('click', () => {
+                    const base = (baseUrlInput.value || '').trim().replace(/\?.*$/, '');
+                    const defaultDept = (defaultDeptInput && defaultDeptInput.value.trim()) || DEFAULT_DEPARTMENT;
+                    const lines = lecturerNamesInput.value
+                        .split('\n')
+                        .map((line) => line.trim())
+                        .filter(Boolean);
+
+                    if (!base) {
+                        showToast('Sila masukkan pautan utama laman web jemputan anda dahulu.');
+                        return;
+                    }
+                    if (lines.length === 0) {
+                        showToast('Sila masukkan sekurang-kurangnya satu nama pensyarah.');
+                        return;
+                    }
+
+                    generatedLinksList.innerHTML = '';
+                    generatedEntries = [];
+
+                    lines.forEach((line) => {
+                        const parts = line.split('|');
+                        const name = parts[0].trim();
+                        if (!name) return;
+                        const initialDept = parts.length > 1 && parts[1].trim() ? parts[1].trim() : defaultDept;
+
+                        const entry = {
+                            name,
+                            dept: initialDept,
+                            url: buildPersonalUrl(base, name, initialDept)
+                        };
+                        generatedEntries.push(entry);
+
+                        const row = document.createElement('div');
+                        row.className = 'p-3.5 rounded-xl bg-emeraldDeep/5 border border-songketDark/20 flex flex-col gap-2.5';
+
+                        const topRow = document.createElement('div');
+                        topRow.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+
+                        const info = document.createElement('div');
+                        info.className = 'min-w-0';
+
+                        const title = document.createElement('p');
+                        title.className = 'font-semibold text-sm text-emeraldDeep truncate';
+                        title.textContent = name;
+
+                        const linkText = document.createElement('p');
+                        linkText.className = 'text-xs text-emeraldDeep/65 truncate';
+                        linkText.textContent = entry.url;
+
+                        info.appendChild(title);
+                        info.appendChild(linkText);
+
+                        const actions = document.createElement('div');
+                        actions.className = 'flex items-center gap-2 shrink-0';
+
+                        const copyBtn = document.createElement('button');
+                        copyBtn.type = 'button';
+                        copyBtn.className = 'px-3 py-1.5 rounded-lg bg-emeraldDeep text-songketLight text-xs font-medium hover:bg-emeraldRich cursor-pointer';
+                        copyBtn.textContent = 'Salin Pautan';
+                        copyBtn.addEventListener('click', () => {
+                            copyTextToClipboard(entry.url);
+                            showToast(`Pautan untuk ${name} disalin!`);
+                        });
+
+                        const waBtn = document.createElement('a');
+                        waBtn.href = buildWhatsAppUrl(name, entry.url);
+                        waBtn.target = '_blank';
+                        waBtn.rel = 'noopener noreferrer';
+                        waBtn.className = 'px-3 py-1.5 rounded-lg bg-songketGold text-white text-xs font-medium hover:bg-songketDark';
+                        waBtn.textContent = 'WhatsApp';
+
+                        actions.appendChild(copyBtn);
+                        actions.appendChild(waBtn);
+
+                        topRow.appendChild(info);
+                        topRow.appendChild(actions);
+
+                        // Editable Department Field for this Lecturer
+                        const deptRow = document.createElement('div');
+                        deptRow.className = 'flex flex-col sm:flex-row sm:items-center gap-1.5';
+
+                        const deptLabel = document.createElement('label');
+                        deptLabel.className = 'text-[11px] font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep/75 shrink-0';
+                        deptLabel.textContent = 'Jabatan:';
+
+                        const deptInput = document.createElement('input');
+                        deptInput.type = 'text';
+                        deptInput.value = initialDept;
+                        deptInput.placeholder = DEFAULT_DEPARTMENT;
+                        deptInput.className = 'w-full px-3 py-1.5 rounded-lg bg-white border border-songketDark/30 text-xs text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold';
+
+                        deptInput.addEventListener('input', () => {
+                            entry.dept = deptInput.value.trim() || DEFAULT_DEPARTMENT;
+                            entry.url = buildPersonalUrl(base, entry.name, entry.dept);
+                            linkText.textContent = entry.url;
+                            waBtn.href = buildWhatsAppUrl(entry.name, entry.url);
+                        });
+
+                        deptRow.appendChild(deptLabel);
+                        deptRow.appendChild(deptInput);
+
+                        row.appendChild(topRow);
+                        row.appendChild(deptRow);
+                        generatedLinksList.appendChild(row);
+                    });
+
+                    if (generatedCount) generatedCount.textContent = generatedEntries.length;
+                    if (generatedLinksContainer) generatedLinksContainer.classList.remove('hidden');
+                    showToast(`${generatedEntries.length} pautan jemputan peribadi berjaya dijana!`);
+                });
+            }
+
+            if (copyAllLinksBtn) {
+                copyAllLinksBtn.addEventListener('click', () => {
+                    if (generatedEntries.length === 0) return;
+                    const summaryText = generatedEntries
+                        .map((item) => `${item.name} (${item.dept})\n${item.url}`)
+                        .join('\n\n');
+                    copyTextToClipboard(summaryText);
+                    showToast('Semua pautan jemputan telah disalin!');
+                });
+            }
+
+            // ---------------------------------------------------------
+            // 1. Toast Notification Helper (Replaces alert())
+            // ---------------------------------------------------------
+            const toastEl = document.getElementById('toast');
+            let toastTimer = null;
+
+            function showToast(message) {
+                if (!toastEl) return;
+                toastEl.textContent = message;
+                toastEl.classList.remove('opacity-0', 'pointer-events-none');
+                toastEl.classList.add('opacity-100');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.remove('opacity-100');
+                    toastEl.classList.add('opacity-0', 'pointer-events-none');
+                }, 4000);
+            }
+
+            // ---------------------------------------------------------
+            // 2. Scroll Progress Bar & Scroll-Triggered Reveal Animations
+            // ---------------------------------------------------------
+            const scrollProgress = document.getElementById('scrollProgress');
+            const veilLeft = document.getElementById('veilLeft');
+            const veilRight = document.getElementById('veilRight');
+            const veilClasp = document.getElementById('veilClasp');
+            const veilContent = document.getElementById('veilContent');
+            const songketVeilStage = document.getElementById('songketVeilStage');
+
+            // Smoothly part the Songket Melayu veil as the user scrolls down
+            function updateSongketVeil() {
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+
+                // Update top progress bar
+                if (scrollProgress) {
+                    const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+                    scrollProgress.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+                }
+
+                if (!veilLeft || !veilRight) return;
+
+                // Opens slowly and progressively between 20px and 420px of scrolling down
+                const startScroll = 20;
+                const endScroll = 420;
+                const rawProgress = (scrollTop - startScroll) / (endScroll - startScroll);
+                const clamped = Math.min(1, Math.max(0, rawProgress));
+                // Smooth sine ease-in-out for a slow, heavy songket curtain glide
+                const eased = -(Math.cos(Math.PI * clamped) - 1) / 2;
+
+                veilLeft.style.transform = `translateX(${-eased * 104}%)`;
+                veilRight.style.transform = `translateX(${eased * 104}%)`;
+
+                if (veilClasp) {
+                    const claspOpacity = Math.max(0, 1 - eased * 1.8);
+                    veilClasp.style.opacity = claspOpacity.toFixed(3);
+                    veilClasp.style.pointerEvents = claspOpacity < 0.05 ? 'none' : 'auto';
+                }
+
+                if (veilContent) {
+                    veilContent.style.opacity = (0.35 + eased * 0.65).toFixed(3);
+                    veilContent.style.transform = `scale(${(0.95 + eased * 0.05).toFixed(4)})`;
+                }
+            }
+
+            let veilTicking = false;
+            window.addEventListener('scroll', () => {
+                if (!veilTicking) {
+                    window.requestAnimationFrame(() => {
+                        updateSongketVeil();
+                        veilTicking = false;
+                    });
+                    veilTicking = true;
+                }
+            }, { passive: true });
+            updateSongketVeil();
+
+            // Tapping/clicking the closed Songket veil smoothly scrolls to part it
+            if (veilClasp && songketVeilStage) {
+                veilClasp.addEventListener('click', () => {
+                    window.scrollTo({ top: 435, behavior: 'smooth' });
+                });
+            }
+
+            const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+                revealElements.forEach((el) => observer.observe(el));
+            } else {
+                revealElements.forEach((el) => el.classList.add('is-visible'));
+            }
+
+            // ---------------------------------------------------------
+            // 3. Live Countdown Timer (17 Disember 2026, 12:00 PM MYT)
+            // ---------------------------------------------------------
+            const countdownEl = document.getElementById('countdownDisplay');
+            const eventDate = new Date('2026-12-17T12:00:00+08:00').getTime();
+
+            function updateCountdown() {
+                if (!countdownEl) return;
+                const now = Date.now();
+                const diff = eventDate - now;
+
+                if (diff <= 0) {
+                    countdownEl.textContent = 'Majlis Sedang / Telah Berlangsung';
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diff / (1000 * 60)) % 60);
+                const seconds = Math.floor((diff / 1000) % 60);
+
+                countdownEl.textContent = `${days} Hari • ${hours} Jam • ${minutes} Minit • ${seconds} Saat`;
+            }
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+
+            // ---------------------------------------------------------
+            // 4. Subtle Floating Orange/Gold Dust Canvas Particles
+            // ---------------------------------------------------------
+            const canvas = document.getElementById('goldDustCanvas');
+            if (canvas && canvas.getContext) {
+                const ctx = canvas.getContext('2d');
+                let particles = [];
+
+                function resizeCanvas() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                    const count = Math.min(45, Math.floor((canvas.width * canvas.height) / 28000));
+                    particles = Array.from({ length: count }, () => ({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        r: Math.random() * 2 + 0.7,
+                        vx: (Math.random() - 0.5) * 0.25,
+                        vy: -(Math.random() * 0.35 + 0.1),
+                        alpha: Math.random() * 0.6 + 0.2
+                    }));
+                }
+
+                function animateParticles() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    for (const p of particles) {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.y < -5) {
+                            p.y = canvas.height + 5;
+                            p.x = Math.random() * canvas.width;
+                        }
+                        if (p.x < -5) p.x = canvas.width + 5;
+                        if (p.x > canvas.width + 5) p.x = -5;
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(253, 186, 116, ${p.alpha})`;
+                        ctx.fill();
+                    }
+                    requestAnimationFrame(animateParticles);
+                }
+
+                window.addEventListener('resize', resizeCanvas);
+                resizeCanvas();
+                animateParticles();
+            }
+
+            // ---------------------------------------------------------
+            // 5. RSVP Form Submission & Google Sheets Integration
+            // ---------------------------------------------------------
+            const GOOGLE_SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx2wKXzOTXvKIfP_tA3Rz8rP88WiFV5wt4wlbaAy63Df7s0yp8pxHZdsPftIhRA4i-m_Q/exec';
+
+            const rsvpForm = document.getElementById('rsvpForm');
+            const rsvpSubmitBtn = document.getElementById('rsvpSubmitBtn');
+            const wishesList = document.getElementById('wishesList');
+
+            function renderWishCard(name, status, count, wish) {
+                if (!wishesList) return;
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-xl bg-white border border-songketGold/40 shadow-sm transition-all';
+
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between gap-2 mb-1';
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'font-semibold text-sm text-emeraldDeep';
+                nameEl.textContent = name;
+
+                const badge = document.createElement('span');
+                badge.className = status === 'Hadir'
+                    ? 'text-[11px] px-2.5 py-0.5 rounded-full bg-emeraldDeep text-songketLight font-medium'
+                    : 'text-[11px] px-2.5 py-0.5 rounded-full bg-maroonClassic/15 text-maroonClassic font-medium';
+                badge.textContent = status === 'Hadir' ? `Hadir (${count})` : 'Tidak Hadir';
+
+                header.appendChild(nameEl);
+                header.appendChild(badge);
+
+                const body = document.createElement('p');
+                body.className = 'font-garamond italic text-base text-emeraldDeep/85';
+                body.textContent = `"${wish}"`;
+
+                card.appendChild(header);
+                card.appendChild(body);
+                wishesList.prepend(card);
+            }
+
+            async function loadWishesFromSheet() {
+                if (!GOOGLE_SHEET_WEB_APP_URL || GOOGLE_SHEET_WEB_APP_URL.includes('PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE')) {
+                    return;
+                }
+                try {
+                    const response = await fetch(GOOGLE_SHEET_WEB_APP_URL);
+                    if (!response.ok) return;
+                    const rows = await response.json();
+                    if (Array.isArray(rows)) {
+                        rows.forEach((row) => {
+                            if (row.name) {
+                                const fallbackWish = row.status === 'Hadir'
+                                    ? 'Insya-Allah akan hadir memeriahkan majlis kesyukuran ini.'
+                                    : 'Mohon maaf tidak dapat hadir. Semoga majlis berjalan dengan lancar.';
+                                renderWishCard(row.name, row.status || 'Hadir', row.count || '1', row.wish || fallbackWish);
+                            }
+                        });
+                    }
+                } catch (err) {
+                    // Fail silently if offline or sheet not yet deployed
+                }
+            }
+            loadWishesFromSheet();
+
+            if (rsvpForm && wishesList) {
+                rsvpForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const nameInput = document.getElementById('guestName');
+                    const statusInput = document.getElementById('guestStatus');
+                    const countInput = document.getElementById('guestCount');
+                    const wishInput = document.getElementById('guestWish');
+
+                    const name = nameInput.value.trim();
+                    const status = statusInput.value;
+                    const count = status === 'Hadir' ? countInput.value : '0';
+                    const wish = wishInput.value.trim() || (status === 'Hadir'
+                        ? 'Insya-Allah akan hadir memeriahkan majlis kesyukuran ini.'
+                        : 'Mohon maaf tidak dapat hadir. Semoga majlis berjalan dengan lancar.');
+
+                    if (!name) return;
+
+                    if (rsvpSubmitBtn) {
+                        rsvpSubmitBtn.disabled = true;
+                        rsvpSubmitBtn.textContent = 'Menghantar...';
+                    }
+
+                    const isConfigured = GOOGLE_SHEET_WEB_APP_URL && !GOOGLE_SHEET_WEB_APP_URL.includes('PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE');
+
+                    try {
+                        if (isConfigured) {
+                            const formData = new FormData();
+                            formData.append('name', name);
+                            formData.append('status', status);
+                            formData.append('count', count);
+                            formData.append('wish', wish);
+
+                            await fetch(GOOGLE_SHEET_WEB_APP_URL, {
+                                method: 'POST',
+                                body: formData,
+                                mode: 'no-cors'
+                            });
+                        }
+
+                        renderWishCard(name, status, count, wish);
+                        rsvpForm.reset();
+                        if (invitedGuest) {
+                            nameInput.value = invitedGuest;
+                        }
+                        showToast(
+                            isConfigured
+                                ? `Terima kasih, ${name}! Pengesahan kehadiran anda telah disimpan.`
+                                : `Terima kasih, ${name}! (Sila masukkan URL Google Apps Script untuk simpan ke Google Sheets.)`
+                        );
+                    } catch (err) {
+                        showToast('Maaf, berlaku ralat semasa menghantar. Sila cuba sebentar lagi.');
+                    } finally {
+                        if (rsvpSubmitBtn) {
+                            rsvpSubmitBtn.disabled = false;
+                            rsvpSubmitBtn.textContent = 'Hantar Pengesahan Kehadiran';
+                        }
+                    }
+                });
+            }
+
+            // ---------------------------------------------------------
+            // 6. Optional Gentle Malay Pentatonic Chime (Tone.js)
+            // ---------------------------------------------------------
+            const musicToggle = document.getElementById('musicToggle');
+            const musicIcon = document.getElementById('musicIcon');
+            const musicLabel = document.getElementById('musicLabel');
+            let isPlaying = false;
+            let synth = null;
+            let loop = null;
+
+            if (musicToggle) {
+                musicToggle.addEventListener('click', async () => {
+                    try {
+                        if (typeof Tone === 'undefined') {
+                            showToast('Alunan audio tidak tersedia buat masa ini.');
+                            return;
+                        }
+                        if (!isPlaying) {
+                            await Tone.start();
+                            if (!synth) {
+                                synth = new Tone.PolySynth(Tone.Synth, {
+                                    oscillator: { type: 'sine' },
+                                    envelope: { attack: 0.4, decay: 0.8, sustain: 0.3, release: 2.2 }
+                                }).toDestination();
+                                synth.volume.value = -16;
+
+                                const notes = ['D4', 'E4', 'F#4', 'A4', 'B4', 'D5', 'B4', 'A4'];
+                                let idx = 0;
+                                loop = new Tone.Loop((time) => {
+                                    synth.triggerAttackRelease(notes[idx % notes.length], '2n', time);
+                                    idx++;
+                                }, '1.2s');
+                            }
+                            loop.start(0);
+                            Tone.Transport.start();
+                            isPlaying = true;
+                            if (musicIcon) musicIcon.textContent = '🔊';
+                            if (musicLabel) musicLabel.textContent = 'Henti Alunan';
+                            showToast('Alunan klasik dimainkan.');
+                        } else {
+                            Tone.Transport.stop();
+                            if (loop) loop.stop();
+                            isPlaying = false;
+                            if (musicIcon) musicIcon.textContent = '🎵';
+                            if (musicLabel) musicLabel.textContent = 'Alunan Klasik';
+                        }
+                    } catch (err) {
+                        showToast('Tidak dapat memainkan audio pada pelayar ini.');
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
