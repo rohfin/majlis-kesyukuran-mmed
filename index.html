@@ -143,18 +143,18 @@
     <!-- Embedded SoundCloud Background Player (Cek Minah Sayang - Instrument) -->
     <iframe id="scPlayerFrame"
         title="Muzik Latar Cek Minah Sayang"
-        width="100"
-        height="100"
+        width="300"
+        height="166"
         scrolling="no"
         frameborder="no"
-        allow="autoplay"
-        style="position: fixed; bottom: 0; right: 0; width: 100px; height: 100px; opacity: 0.001; pointer-events: none; z-index: -1;"
+        allow="autoplay; encrypted-media"
+        style="position: fixed; bottom: 16px; left: 16px; width: 300px; height: 166px; opacity: 0; pointer-events: none; z-index: 0;"
         src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fiful-delta%2Fcek-minah-sayang-instrument&color=%23f97316&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false">
     </iframe>
 
-    <!-- Floating Ambient Music Toggle Button -->
+    <!-- Floating Ambient Music Toggle Button (Bottom Left) -->
     <button id="musicToggle" aria-label="Mainkan atau hentikan alunan muzik latar" 
-        class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-emeraldRich/90 border border-songketGold/60 text-songketLight shadow-lg shadow-black/40 backdrop-blur-md hover:bg-emeraldSoft hover:scale-105 transition-all cursor-pointer">
+        class="fixed bottom-5 left-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-emeraldRich/90 border border-songketGold/60 text-songketLight shadow-lg shadow-black/40 backdrop-blur-md hover:bg-emeraldSoft hover:scale-105 transition-all cursor-pointer">
         <span id="musicIcon" class="text-lg">🎵</span>
         <span id="musicLabel" class="text-xs font-medium tracking-wider uppercase hidden sm:inline">Irama Melayu</span>
     </button>
@@ -1602,7 +1602,7 @@
             loadWishesFromSheet(false);
 
             // ---------------------------------------------------------
-            // 6. SoundCloud Background Music (Cek Minah Sayang - Instrument)
+            // 6. SoundCloud Background Music (Cek Minah Sayang - Autoplay)
             // ---------------------------------------------------------
             const musicToggle = document.getElementById('musicToggle');
             const musicIcon = document.getElementById('musicIcon');
@@ -1610,14 +1610,14 @@
             const scIframe = document.getElementById('scPlayerFrame');
 
             let scWidget = null;
-            let scReady = false;
             let isPlayingMusic = false;
             let userPausedMusic = false;
+            let autoplayRetryTimer = null;
 
             function updateMusicButtonUI(playing) {
-                if (musicIcon) musicIcon.textContent = playing ? '🔊' : '🔇';
+                if (musicIcon) musicIcon.textContent = playing ? '🔊' : '🎵';
                 if (musicLabel) {
-                    musicLabel.textContent = playing ? 'Irama Melayu' : 'Muzik Ditutup';
+                    musicLabel.textContent = playing ? 'Irama Melayu' : 'Muzik Latar';
                 }
             }
 
@@ -1627,7 +1627,6 @@
                     scWidget = SC.Widget(scIframe);
 
                     scWidget.bind(SC.Widget.Events.READY, () => {
-                        scReady = true;
                         scWidget.setVolume(90);
                         if (!userPausedMusic) {
                             scWidget.play();
@@ -1637,6 +1636,7 @@
                     scWidget.bind(SC.Widget.Events.PLAY, () => {
                         isPlayingMusic = true;
                         updateMusicButtonUI(true);
+                        stopAutoplayRetries();
                         removeAutoplayListeners();
                     });
 
@@ -1666,32 +1666,67 @@
                     try {
                         scWidget.setVolume(90);
                         scWidget.play();
+                        scWidget.isPaused((paused) => {
+                            if (!paused) {
+                                isPlayingMusic = true;
+                                updateMusicButtonUI(true);
+                                stopAutoplayRetries();
+                                removeAutoplayListeners();
+                            }
+                        });
                     } catch (err) {
-                        // Will retry on READY or next interaction
+                        // Will retry on READY or next user interaction
                     }
                 }
             }
 
+            function stopAutoplayRetries() {
+                if (autoplayRetryTimer) {
+                    clearInterval(autoplayRetryTimer);
+                    autoplayRetryTimer = null;
+                }
+            }
+
             function handleFirstInteractionUnlock(event) {
-                if (musicToggle && musicToggle.contains(event.target)) return;
+                if (event && event.target && musicToggle && musicToggle.contains(event.target)) return;
                 tryStartSoundCloud();
             }
 
+            const unlockEvents = ['pointerdown', 'touchstart', 'touchmove', 'scroll', 'wheel', 'click', 'keydown'];
+
             function removeAutoplayListeners() {
-                ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+                unlockEvents.forEach((evt) => {
                     window.removeEventListener(evt, handleFirstInteractionUnlock, true);
                 });
             }
 
-            ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+            unlockEvents.forEach((evt) => {
                 window.addEventListener(evt, handleFirstInteractionUnlock, { capture: true, passive: true });
+            });
+
+            // Attempt immediate autoplay on script execution, DOMContentLoaded, and window load
+            initSoundCloudWidget();
+            tryStartSoundCloud();
+
+            let retryAttempts = 0;
+            autoplayRetryTimer = setInterval(() => {
+                retryAttempts += 1;
+                if (isPlayingMusic || userPausedMusic || retryAttempts > 12) {
+                    stopAutoplayRetries();
+                    return;
+                }
+                tryStartSoundCloud();
+            }, 500);
+
+            window.addEventListener('DOMContentLoaded', () => {
+                initSoundCloudWidget();
+                tryStartSoundCloud();
             });
 
             window.addEventListener('load', () => {
                 initSoundCloudWidget();
                 tryStartSoundCloud();
             });
-            initSoundCloudWidget();
 
             if (musicToggle) {
                 musicToggle.addEventListener('click', () => {
@@ -1710,6 +1745,7 @@
                         showToast('Alunan Cek Minah Sayang (Instrument) dimainkan.');
                     } else {
                         userPausedMusic = true;
+                        stopAutoplayRetries();
                         if (scWidget) {
                             scWidget.pause();
                         }
