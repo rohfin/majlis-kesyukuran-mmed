@@ -1,2 +1,2 @@
 # majlis-kesyukuran-mmed
-Invitatio Card for Majlis Kesyukuran MMed
+Invitation Card for Majlis Kesyukuran MMed
