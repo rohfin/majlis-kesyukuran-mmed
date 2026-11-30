@@ -203,6 +203,113 @@
                     class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldRich text-songketLight font-cinzel text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase shadow-lg border border-songketGold transition-all cursor-pointer">
                     Jana Pautan Peribadi
                 </button>
+
+                <!-- Google Sheet Backend Sync Controls for Lecturers -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <button id="loadLecturersBtn" type="button"
+                        class="py-2.5 px-4 rounded-xl bg-white hover:bg-emeraldDeep/5 text-emeraldDeep font-cinzel text-xs font-semibold tracking-wider uppercase border border-songketDark/40 transition-all cursor-pointer disabled:opacity-60">
+                        ↻ Muat Dari Google Sheet
+                    </button>
+                    <button id="saveLecturersBtn" type="button"
+                        class="py-2.5 px-4 rounded-xl bg-songketGold hover:bg-songketDark text-white font-cinzel text-xs font-semibold tracking-wider uppercase shadow transition-all cursor-pointer disabled:opacity-60">
+                        ☁ Simpan ke Google Sheet
+                    </button>
+                </div>
+                <p id="sheetSyncStatus" class="text-xs text-center text-emeraldDeep/70 hidden"></p>
+
+                <!-- Collapsible Google Apps Script Reference for Organizer -->
+                <details class="rounded-xl bg-emeraldDeep/5 border border-songketDark/20 p-3 text-xs text-emeraldDeep/85">
+                    <summary class="cursor-pointer font-cinzel font-semibold uppercase tracking-wider text-songketDark">
+                        Panduan &amp; Kod Backend Google Apps Script (Tab "Pensyarah" + RSVP)
+                    </summary>
+                    <p class="mt-2 leading-relaxed">
+                        Salin kod di bawah dan tampal ke dalam <strong>Extensions → Apps Script</strong> di Google Sheet anda, kemudian klik <strong>Deploy → Manage deployments → Edit (ikon pensel) → Version: New version → Deploy</strong>. Tab <code>Pensyarah</code> akan dicipta secara automatik.
+                    </p>
+                    <button id="copyAppsScriptBtn" type="button"
+                        class="mt-2.5 px-3 py-1.5 rounded-lg bg-emeraldDeep text-songketLight text-xs font-medium hover:bg-emeraldRich cursor-pointer">
+                        Salin Kod Google Apps Script
+                    </button>
+                    <pre id="appsScriptCode" class="mt-2 p-3 rounded-lg bg-emeraldDeep text-parchment/95 text-[11px] overflow-x-auto leading-relaxed">function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) ? e.parameter.action : 'rsvp';
+
+  if (action === 'lecturers') {
+    var sheet = ss.getSheetByName('Pensyarah');
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify([]))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    var data = sheet.getDataRange().getValues();
+    var lecturers = [];
+    for (var i = 1; i &lt; data.length; i++) {
+      if (data[i][0]) {
+        lecturers.push({
+          name: String(data[i][0]).trim(),
+          dept: data[i][1] ? String(data[i][1]).trim() : ''
+        });
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify(lecturers))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var rsvpSheet = ss.getSheets()[0];
+  var rsvpData = rsvpSheet.getDataRange().getValues();
+  var rows = [];
+  for (var j = 1; j &lt; rsvpData.length; j++) {
+    if (rsvpData[j][1]) {
+      rows.push({
+        timestamp: rsvpData[j][0],
+        name: rsvpData[j][1],
+        status: rsvpData[j][2],
+        count: rsvpData[j][3],
+        wish: rsvpData[j][4]
+      });
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify(rows))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) ? e.parameter.action : 'rsvp';
+
+  if (action === 'saveLecturers') {
+    var sheet = ss.getSheetByName('Pensyarah');
+    if (!sheet) {
+      sheet = ss.insertSheet('Pensyarah');
+    }
+    sheet.clearContents();
+    sheet.appendRow(['Nama Pensyarah', 'Jabatan / Institusi', 'Pautan Jemputan', 'Dikemas Kini']);
+
+    var list = JSON.parse(e.parameter.lecturers || '[]');
+    var now = new Date();
+    for (var i = 0; i &lt; list.length; i++) {
+      sheet.appendRow([
+        list[i].name || '',
+        list[i].dept || '',
+        list[i].url || '',
+        now
+      ]);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', count: list.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var rsvpSheet = ss.getSheets()[0];
+  rsvpSheet.appendRow([
+    new Date(),
+    e.parameter.name || '',
+    e.parameter.status || '',
+    e.parameter.count || '0',
+    e.parameter.wish || '',
+    e.parameter.dept || ''
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </details>
             </div>
 
             <div id="generatedLinksContainer" class="mt-6 space-y-3 hidden">
@@ -851,6 +958,7 @@
             //    (?to=Name&dept=Department)
             //    & Hidden Organizer Link Generator (?jana=1 or ?admin=1)
             // ---------------------------------------------------------
+            const GOOGLE_SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx2wKXzOTXvKIfP_tA3Rz8rP88WiFV5wt4wlbaAy63Df7s0yp8pxHZdsPftIhRA4i-m_Q/exec';
             const DEFAULT_DEPARTMENT = 'Jabatan Perubatan Keluarga, Universiti Sains Malaysia';
             const urlParams = new URLSearchParams(window.location.search);
             const invitedGuest = (urlParams.get('to') || urlParams.get('nama') || '').trim();
@@ -911,19 +1019,27 @@
             const defaultDeptInput = document.getElementById('defaultDeptInput');
             const lecturerNamesInput = document.getElementById('lecturerNamesInput');
             const generateLinksBtn = document.getElementById('generateLinksBtn');
+            const loadLecturersBtn = document.getElementById('loadLecturersBtn');
+            const saveLecturersBtn = document.getElementById('saveLecturersBtn');
+            const sheetSyncStatus = document.getElementById('sheetSyncStatus');
+            const copyAppsScriptBtn = document.getElementById('copyAppsScriptBtn');
+            const appsScriptCode = document.getElementById('appsScriptCode');
             const generatedLinksContainer = document.getElementById('generatedLinksContainer');
             const generatedLinksList = document.getElementById('generatedLinksList');
             const generatedCount = document.getElementById('generatedCount');
             const copyAllLinksBtn = document.getElementById('copyAllLinksBtn');
 
-            if (adminModal && (urlParams.get('jana') === '1' || urlParams.get('admin') === '1')) {
-                adminModal.classList.remove('hidden');
-                if (baseUrlInput) {
-                    const cleanUrl = window.location.origin !== 'null'
-                        ? `${window.location.origin}${window.location.pathname}`
-                        : '';
-                    baseUrlInput.value = cleanUrl;
-                }
+            function setSyncStatus(message) {
+                if (!sheetSyncStatus) return;
+                sheetSyncStatus.textContent = message;
+                sheetSyncStatus.classList.remove('hidden');
+            }
+
+            if (copyAppsScriptBtn && appsScriptCode) {
+                copyAppsScriptBtn.addEventListener('click', () => {
+                    copyTextToClipboard(appsScriptCode.textContent);
+                    showToast('Kod Google Apps Script telah disalin!');
+                });
             }
 
             if (closeAdminBtn && adminModal) {
@@ -948,6 +1064,225 @@
                 return `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
             }
 
+            function getEffectiveBaseUrl() {
+                const typed = (baseUrlInput && baseUrlInput.value || '').trim().replace(/\?.*$/, '');
+                if (typed) return typed;
+                return window.location.origin !== 'null'
+                    ? `${window.location.origin}${window.location.pathname}`
+                    : 'https://jemputan-mmed-usm.netlify.app/';
+            }
+
+            function renderGeneratedEntries(items, base) {
+                if (!generatedLinksList) return;
+                generatedLinksList.innerHTML = '';
+                generatedEntries = [];
+
+                items.forEach((item) => {
+                    const name = (item.name || '').trim();
+                    if (!name) return;
+                    const initialDept = (item.dept || '').trim() || DEFAULT_DEPARTMENT;
+
+                    const entry = {
+                        name,
+                        dept: initialDept,
+                        url: buildPersonalUrl(base, name, initialDept)
+                    };
+                    generatedEntries.push(entry);
+
+                    const row = document.createElement('div');
+                    row.className = 'p-3.5 rounded-xl bg-emeraldDeep/5 border border-songketDark/20 flex flex-col gap-2.5';
+
+                    const topRow = document.createElement('div');
+                    topRow.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+
+                    const info = document.createElement('div');
+                    info.className = 'min-w-0';
+
+                    const title = document.createElement('p');
+                    title.className = 'font-semibold text-sm text-emeraldDeep truncate';
+                    title.textContent = name;
+
+                    const linkText = document.createElement('p');
+                    linkText.className = 'text-xs text-emeraldDeep/65 truncate';
+                    linkText.textContent = entry.url;
+
+                    info.appendChild(title);
+                    info.appendChild(linkText);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'flex items-center gap-2 shrink-0';
+
+                    const copyBtn = document.createElement('button');
+                    copyBtn.type = 'button';
+                    copyBtn.className = 'px-3 py-1.5 rounded-lg bg-emeraldDeep text-songketLight text-xs font-medium hover:bg-emeraldRich cursor-pointer';
+                    copyBtn.textContent = 'Salin Pautan';
+                    copyBtn.addEventListener('click', () => {
+                        copyTextToClipboard(entry.url);
+                        showToast(`Pautan untuk ${name} disalin!`);
+                    });
+
+                    const waBtn = document.createElement('a');
+                    waBtn.href = buildWhatsAppUrl(name, entry.url);
+                    waBtn.target = '_blank';
+                    waBtn.rel = 'noopener noreferrer';
+                    waBtn.className = 'px-3 py-1.5 rounded-lg bg-songketGold text-white text-xs font-medium hover:bg-songketDark';
+                    waBtn.textContent = 'WhatsApp';
+
+                    actions.appendChild(copyBtn);
+                    actions.appendChild(waBtn);
+
+                    topRow.appendChild(info);
+                    topRow.appendChild(actions);
+
+                    // Editable Department Field for this Lecturer
+                    const deptRow = document.createElement('div');
+                    deptRow.className = 'flex flex-col sm:flex-row sm:items-center gap-1.5';
+
+                    const deptLabel = document.createElement('label');
+                    deptLabel.className = 'text-[11px] font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep/75 shrink-0';
+                    deptLabel.textContent = 'Jabatan:';
+
+                    const deptInput = document.createElement('input');
+                    deptInput.type = 'text';
+                    deptInput.value = initialDept;
+                    deptInput.placeholder = DEFAULT_DEPARTMENT;
+                    deptInput.className = 'w-full px-3 py-1.5 rounded-lg bg-white border border-songketDark/30 text-xs text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold';
+
+                    deptInput.addEventListener('input', () => {
+                        entry.dept = deptInput.value.trim() || DEFAULT_DEPARTMENT;
+                        entry.url = buildPersonalUrl(base, entry.name, entry.dept);
+                        linkText.textContent = entry.url;
+                        waBtn.href = buildWhatsAppUrl(entry.name, entry.url);
+                    });
+
+                    deptRow.appendChild(deptLabel);
+                    deptRow.appendChild(deptInput);
+
+                    row.appendChild(topRow);
+                    row.appendChild(deptRow);
+                    generatedLinksList.appendChild(row);
+                });
+
+                if (generatedCount) generatedCount.textContent = generatedEntries.length;
+                if (generatedLinksContainer) {
+                    generatedLinksContainer.classList.toggle('hidden', generatedEntries.length === 0);
+                }
+            }
+
+            async function loadLecturersFromSheet(silent = false) {
+                if (!GOOGLE_SHEET_WEB_APP_URL) return;
+                if (loadLecturersBtn) {
+                    loadLecturersBtn.disabled = true;
+                    loadLecturersBtn.textContent = 'Memuat...';
+                }
+                try {
+                    const response = await fetch(`${GOOGLE_SHEET_WEB_APP_URL}?action=lecturers`);
+                    if (!response.ok) throw new Error('Network response not ok');
+                    const rows = await response.json();
+                    if (Array.isArray(rows) && rows.length > 0) {
+                        const base = getEffectiveBaseUrl();
+                        if (lecturerNamesInput) {
+                            lecturerNamesInput.value = rows
+                                .map((r) => (r.dept && r.dept !== DEFAULT_DEPARTMENT ? `${r.name} | ${r.dept}` : r.name))
+                                .join('\n');
+                        }
+                        renderGeneratedEntries(rows, base);
+                        setSyncStatus(`Berjaya memuatkan ${rows.length} rekod pensyarah dari Google Sheet.`);
+                        if (!silent) showToast(`${rows.length} rekod pensyarah dimuatkan dari Google Sheet!`);
+                    } else if (!silent) {
+                        setSyncStatus('Tiada rekod pensyarah ditemui di tab "Pensyarah" lagi.');
+                        showToast('Tiada rekod pensyarah disimpan di Google Sheet lagi.');
+                    }
+                } catch (err) {
+                    if (!silent) {
+                        setSyncStatus('Gagal memuat dari Google Sheet. Pastikan Apps Script telah dikemas kini.');
+                        showToast('Gagal memuat dari Google Sheet. Sila kemas kini Google Apps Script anda.');
+                    }
+                } finally {
+                    if (loadLecturersBtn) {
+                        loadLecturersBtn.disabled = false;
+                        loadLecturersBtn.textContent = '↻ Muat Dari Google Sheet';
+                    }
+                }
+            }
+
+            async function saveLecturersToSheet() {
+                const base = (baseUrlInput && baseUrlInput.value || '').trim().replace(/\?.*$/, '');
+                if (!base) {
+                    showToast('Sila masukkan pautan utama laman web jemputan anda dahulu.');
+                    return;
+                }
+
+                // If user typed names but hasn't clicked Generate yet, parse them automatically
+                if (generatedEntries.length === 0 && lecturerNamesInput && lecturerNamesInput.value.trim()) {
+                    const defaultDept = (defaultDeptInput && defaultDeptInput.value.trim()) || DEFAULT_DEPARTMENT;
+                    const parsed = lecturerNamesInput.value
+                        .split('\n')
+                        .map((line) => line.trim())
+                        .filter(Boolean)
+                        .map((line) => {
+                            const parts = line.split('|');
+                            return {
+                                name: parts[0].trim(),
+                                dept: parts.length > 1 && parts[1].trim() ? parts[1].trim() : defaultDept
+                            };
+                        });
+                    renderGeneratedEntries(parsed, base);
+                }
+
+                if (generatedEntries.length === 0) {
+                    showToast('Tiada senarai pensyarah untuk disimpan.');
+                    return;
+                }
+
+                if (saveLecturersBtn) {
+                    saveLecturersBtn.disabled = true;
+                    saveLecturersBtn.textContent = 'Menyimpan...';
+                }
+
+                try {
+                    const formData = new FormData();
+                    formData.append('action', 'saveLecturers');
+                    formData.append('lecturers', JSON.stringify(generatedEntries));
+
+                    await fetch(GOOGLE_SHEET_WEB_APP_URL, {
+                        method: 'POST',
+                        body: formData,
+                        mode: 'no-cors'
+                    });
+
+                    setSyncStatus(`Disimpan! ${generatedEntries.length} pensyarah telah dihantar ke tab "Pensyarah" di Google Sheet.`);
+                    showToast(`${generatedEntries.length} nama & jabatan pensyarah berjaya disimpan ke Google Sheet!`);
+                } catch (err) {
+                    setSyncStatus('Ralat semasa menyimpan ke Google Sheet.');
+                    showToast('Maaf, gagal menyimpan ke Google Sheet. Sila cuba lagi.');
+                } finally {
+                    if (saveLecturersBtn) {
+                        saveLecturersBtn.disabled = false;
+                        saveLecturersBtn.textContent = '☁ Simpan ke Google Sheet';
+                    }
+                }
+            }
+
+            if (adminModal && (urlParams.get('jana') === '1' || urlParams.get('admin') === '1')) {
+                adminModal.classList.remove('hidden');
+                if (baseUrlInput) {
+                    const cleanUrl = window.location.origin !== 'null'
+                        ? `${window.location.origin}${window.location.pathname}`
+                        : '';
+                    baseUrlInput.value = cleanUrl;
+                }
+                loadLecturersFromSheet(true);
+            }
+
+            if (loadLecturersBtn) {
+                loadLecturersBtn.addEventListener('click', () => loadLecturersFromSheet(false));
+            }
+
+            if (saveLecturersBtn) {
+                saveLecturersBtn.addEventListener('click', saveLecturersToSheet);
+            }
+
             if (generateLinksBtn && lecturerNamesInput && generatedLinksList) {
                 generateLinksBtn.addEventListener('click', () => {
                     const base = (baseUrlInput.value || '').trim().replace(/\?.*$/, '');
@@ -966,98 +1301,15 @@
                         return;
                     }
 
-                    generatedLinksList.innerHTML = '';
-                    generatedEntries = [];
-
-                    lines.forEach((line) => {
+                    const items = lines.map((line) => {
                         const parts = line.split('|');
-                        const name = parts[0].trim();
-                        if (!name) return;
-                        const initialDept = parts.length > 1 && parts[1].trim() ? parts[1].trim() : defaultDept;
-
-                        const entry = {
-                            name,
-                            dept: initialDept,
-                            url: buildPersonalUrl(base, name, initialDept)
+                        return {
+                            name: parts[0].trim(),
+                            dept: parts.length > 1 && parts[1].trim() ? parts[1].trim() : defaultDept
                         };
-                        generatedEntries.push(entry);
-
-                        const row = document.createElement('div');
-                        row.className = 'p-3.5 rounded-xl bg-emeraldDeep/5 border border-songketDark/20 flex flex-col gap-2.5';
-
-                        const topRow = document.createElement('div');
-                        topRow.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2';
-
-                        const info = document.createElement('div');
-                        info.className = 'min-w-0';
-
-                        const title = document.createElement('p');
-                        title.className = 'font-semibold text-sm text-emeraldDeep truncate';
-                        title.textContent = name;
-
-                        const linkText = document.createElement('p');
-                        linkText.className = 'text-xs text-emeraldDeep/65 truncate';
-                        linkText.textContent = entry.url;
-
-                        info.appendChild(title);
-                        info.appendChild(linkText);
-
-                        const actions = document.createElement('div');
-                        actions.className = 'flex items-center gap-2 shrink-0';
-
-                        const copyBtn = document.createElement('button');
-                        copyBtn.type = 'button';
-                        copyBtn.className = 'px-3 py-1.5 rounded-lg bg-emeraldDeep text-songketLight text-xs font-medium hover:bg-emeraldRich cursor-pointer';
-                        copyBtn.textContent = 'Salin Pautan';
-                        copyBtn.addEventListener('click', () => {
-                            copyTextToClipboard(entry.url);
-                            showToast(`Pautan untuk ${name} disalin!`);
-                        });
-
-                        const waBtn = document.createElement('a');
-                        waBtn.href = buildWhatsAppUrl(name, entry.url);
-                        waBtn.target = '_blank';
-                        waBtn.rel = 'noopener noreferrer';
-                        waBtn.className = 'px-3 py-1.5 rounded-lg bg-songketGold text-white text-xs font-medium hover:bg-songketDark';
-                        waBtn.textContent = 'WhatsApp';
-
-                        actions.appendChild(copyBtn);
-                        actions.appendChild(waBtn);
-
-                        topRow.appendChild(info);
-                        topRow.appendChild(actions);
-
-                        // Editable Department Field for this Lecturer
-                        const deptRow = document.createElement('div');
-                        deptRow.className = 'flex flex-col sm:flex-row sm:items-center gap-1.5';
-
-                        const deptLabel = document.createElement('label');
-                        deptLabel.className = 'text-[11px] font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep/75 shrink-0';
-                        deptLabel.textContent = 'Jabatan:';
-
-                        const deptInput = document.createElement('input');
-                        deptInput.type = 'text';
-                        deptInput.value = initialDept;
-                        deptInput.placeholder = DEFAULT_DEPARTMENT;
-                        deptInput.className = 'w-full px-3 py-1.5 rounded-lg bg-white border border-songketDark/30 text-xs text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold';
-
-                        deptInput.addEventListener('input', () => {
-                            entry.dept = deptInput.value.trim() || DEFAULT_DEPARTMENT;
-                            entry.url = buildPersonalUrl(base, entry.name, entry.dept);
-                            linkText.textContent = entry.url;
-                            waBtn.href = buildWhatsAppUrl(entry.name, entry.url);
-                        });
-
-                        deptRow.appendChild(deptLabel);
-                        deptRow.appendChild(deptInput);
-
-                        row.appendChild(topRow);
-                        row.appendChild(deptRow);
-                        generatedLinksList.appendChild(row);
                     });
 
-                    if (generatedCount) generatedCount.textContent = generatedEntries.length;
-                    if (generatedLinksContainer) generatedLinksContainer.classList.remove('hidden');
+                    renderGeneratedEntries(items, base);
                     showToast(`${generatedEntries.length} pautan jemputan peribadi berjaya dijana!`);
                 });
             }
@@ -1248,8 +1500,6 @@
             // ---------------------------------------------------------
             // 5. RSVP Form Submission & Google Sheets Integration
             // ---------------------------------------------------------
-            const GOOGLE_SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx2wKXzOTXvKIfP_tA3Rz8rP88WiFV5wt4wlbaAy63Df7s0yp8pxHZdsPftIhRA4i-m_Q/exec';
-
             const rsvpForm = document.getElementById('rsvpForm');
             const rsvpSubmitBtn = document.getElementById('rsvpSubmitBtn');
             const wishesList = document.getElementById('wishesList');
@@ -1339,6 +1589,7 @@
                             formData.append('status', status);
                             formData.append('count', count);
                             formData.append('wish', wish);
+                            formData.append('dept', invitedDept || (invitedGuest ? DEFAULT_DEPARTMENT : ''));
 
                             await fetch(GOOGLE_SHEET_WEB_APP_URL, {
                                 method: 'POST',
