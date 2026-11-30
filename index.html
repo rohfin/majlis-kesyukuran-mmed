@@ -1358,18 +1358,13 @@
             const refreshWishesBtn = document.getElementById('refreshWishesBtn');
             const WISHES_CACHE_KEY = 'mmed_usm_wishes_cache_v1';
 
-            function appendWishCard(name, status, wishText, prepend) {
+            function appendWishCard(name, wishText, prepend) {
                 if (!wishesList || !wishText || !wishText.trim()) return;
                 const card = document.createElement('div');
                 card.className = 'p-4 rounded-xl bg-white/95 border border-songketDark/20 shadow-sm';
-                const badgeClass =
-                    status === 'Tidak Dapat Hadir'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-emeraldDeep/10 text-emeraldRich';
                 card.innerHTML = `
-                    <div class="flex items-center justify-between gap-2 mb-1">
+                    <div class="mb-1">
                         <span class="font-semibold text-sm text-emeraldDeep">${escapeHtml(name || 'Tetamu Kehormat')}</span>
-                        <span class="text-[11px] px-2 py-0.5 rounded-full ${badgeClass} font-medium shrink-0">${escapeHtml(status || 'Hadir')}</span>
                     </div>
                     <p class="font-garamond italic text-base text-emeraldDeep/85">"${escapeHtml(wishText.trim())}"</p>
                 `;
@@ -1387,7 +1382,7 @@
                 if (firstCard) wishesList.appendChild(firstCard);
 
                 entries.forEach((entry) => {
-                    appendWishCard(entry.name, entry.status, entry.wish, false);
+                    appendWishCard(entry.name, entry.wish, false);
                 });
             }
 
@@ -1581,7 +1576,7 @@
                         });
 
                         if (wish) {
-                            appendWishCard(name, status, wish, true);
+                            appendWishCard(name, wish, true);
                         }
                         showToast('Terima kasih! Pengesahan kehadiran & ucapan anda telah direkodkan.');
                         if (document.getElementById('guestWish')) {
