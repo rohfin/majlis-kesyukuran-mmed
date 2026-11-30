@@ -800,9 +800,12 @@
 
             <!-- Warkah & Doa Wall -->
             <div class="mt-10 pt-8 border-t border-songketDark/25 max-w-2xl mx-auto">
-                <h4 class="font-cinzel text-xs uppercase tracking-[0.25em] text-center text-songketDark font-semibold mb-5">
+                <h4 class="font-cinzel text-xs uppercase tracking-[0.25em] text-center text-songketDark font-semibold mb-2">
                     Warkah &amp; Doa Tetamu
                 </h4>
+                <p id="wishesSyncStatus" class="text-center text-xs text-emeraldDeep/60 italic mb-4">
+                    Menyegerakkan warkah &amp; doa daripada Google Sheet...
+                </p>
                 <div id="wishesList" class="space-y-3 max-h-64 overflow-y-auto pr-1">
                     <!-- Sample initial greeting -->
                     <div class="p-4 rounded-xl bg-white/90 border border-songketDark/20 shadow-sm">
@@ -1349,9 +1352,22 @@
             const rsvpForm = document.getElementById('rsvpForm');
             const rsvpSubmitBtn = document.getElementById('rsvpSubmitBtn');
             const wishesList = document.getElementById('wishesList');
+            const wishesSyncStatus = document.getElementById('wishesSyncStatus');
+            const renderedWishKeys = new Set();
 
             function appendWishCard(name, status, wishText) {
-                if (!wishesList || !wishText || !wishText.trim()) return;
+                const cleanName = String(name || '').trim();
+                const cleanWish = String(wishText || '').trim();
+                if (!wishesList || !cleanName || !cleanWish) return;
+
+                // Ignore numeric-only values in case a previous row had shifted columns
+                if (/^\d+$/.test(cleanWish)) return;
+
+                const dedupeKey = `${cleanName.toLowerCase()}::${cleanWish.toLowerCase()}`;
+                if (renderedWishKeys.has(dedupeKey)) return;
+                renderedWishKeys.add(dedupeKey);
+
+                const cleanStatus = String(status || 'Hadir').trim() || 'Hadir';
 
                 const card = document.createElement('div');
                 card.className = 'p-4 rounded-xl bg-white/90 border border-songketDark/20 shadow-sm';
@@ -1361,44 +1377,130 @@
 
                 const author = document.createElement('span');
                 author.className = 'font-semibold text-sm text-emeraldDeep';
-                author.textContent = name;
+                author.textContent = cleanName;
 
                 const badge = document.createElement('span');
-                badge.className = status === 'Hadir'
-                    ? 'text-[11px] px-2 py-0.5 rounded-full bg-songketGold/20 text-songketDark font-medium'
-                    : 'text-[11px] px-2 py-0.5 rounded-full bg-emeraldDeep/10 text-emeraldRich font-medium';
-                badge.textContent = status;
+                badge.className = cleanStatus.toLowerCase().includes('tidak')
+                    ? 'text-[11px] px-2 py-0.5 rounded-full bg-emeraldDeep/10 text-emeraldRich font-medium shrink-0'
+                    : 'text-[11px] px-2 py-0.5 rounded-full bg-songketGold/20 text-songketDark font-medium shrink-0';
+                badge.textContent = cleanStatus;
 
                 header.appendChild(author);
                 header.appendChild(badge);
 
                 const body = document.createElement('p');
                 body.className = 'font-garamond italic text-base text-emeraldDeep/85';
-                body.textContent = `"${wishText.trim()}"`;
+                body.textContent = `"${cleanWish}"`;
 
                 card.appendChild(header);
                 card.appendChild(body);
                 wishesList.prepend(card);
             }
 
-            // Load existing wishes from Google Sheets if supported by the Apps Script GET endpoint
+            // Helper to extract field case-insensitively from object rows
+            function getFieldByPattern(obj, regex) {
+                if (!obj || typeof obj !== 'object') return '';
+                const matchedKey = Object.keys(obj).find((k) => regex.test(k.trim()));
+                return matchedKey ? obj[matchedKey] : '';
+            }
+
+            // Normalize rows whether Apps Script returns array of objects, wrapped object, or 2D sheet array
+            function normalizeSheetRows(payload) {
+                let rawList = [];
+                if (Array.isArray(payload)) {
+                    rawList = payload;
+                } else if (payload && typeof payload === 'object') {
+                    rawList = payload.data || payload.rows || payload.records || payload.wishes || payload.values || payload.items || payload.result || [];
+                }
+
+                if (!Array.isArray(rawList) || rawList.length === 0) return [];
+
+                // Case 1: 2D array from sheet.getDataRange().getValues()
+                if (Array.isArray(rawList[0])) {
+                    const firstRow = rawList[0].map((cell) => String(cell || '').trim().toLowerCase());
+                    const hasHeader = firstRow.some((h) => /nama|name|ucapan|wish|status|timestamp/.test(h));
+                    const startIdx = hasHeader ? 1 : 0;
+
+                    let nameIdx = firstRow.findIndex((h) => /nama|name/.test(h));
+                    let statusIdx = firstRow.findIndex((h) => /status/.test(h));
+                    let wishIdx = firstRow.findIndex((h) => /ucapan|wish|doa|mesej|message/.test(h));
+
+                    if (nameIdx === -1) nameIdx = 1;
+                    if (statusIdx === -1) statusIdx = 2;
+                    if (wishIdx === -1) wishIdx = 4;
+
+                    return rawList.slice(startIdx).map((cells) => {
+                        let wishVal = cells[wishIdx] || '';
+                        // Recover wish from column 6 if an earlier submission shifted columns
+                        if (/^\d+$/.test(String(wishVal).trim()) && cells[5]) {
+                            wishVal = cells[5];
+                        }
+                        return {
+                            nama: cells[nameIdx] || '',
+                            status: cells[statusIdx] || 'Hadir',
+                            ucapan: wishVal
+                        };
+                    });
+                }
+
+                // Case 2: Array of row objects
+                return rawList.map((row) => {
+                    const nama = getFieldByPattern(row, /^(nama|name)$/i);
+                    let status = getFieldByPattern(row, /^status$/i) || 'Hadir';
+                    let ucapan = getFieldByPattern(row, /^(ucapan|wish|doa|mesej|message)$/i);
+
+                    // Recover wish if a previous row shifted Status -> Bilangan -> Ucapan -> Jabatan
+                    if (/^\d+$/.test(String(ucapan).trim())) {
+                        const extraCol = getFieldByPattern(row, /^jabatan$/i);
+                        if (extraCol && !String(extraCol).includes('Jabatan Perubatan Keluarga')) {
+                            ucapan = extraCol;
+                        }
+                        const shiftedStatus = getFieldByPattern(row, /^bilangan$/i);
+                        if (shiftedStatus && /hadir/i.test(String(shiftedStatus))) {
+                            status = shiftedStatus;
+                        }
+                    }
+
+                    return { nama, status, ucapan };
+                });
+            }
+
+            // Load existing wishes from Google Sheets (with cache-busting & no custom headers for GAS CORS)
             async function loadWishesFromSheet() {
-                if (!GOOGLE_SHEET_WEB_APP_URL) return;
+                if (!GOOGLE_SHEET_WEB_APP_URL) {
+                    if (wishesSyncStatus) wishesSyncStatus.classList.add('hidden');
+                    return;
+                }
                 try {
-                    const response = await fetch(GOOGLE_SHEET_WEB_APP_URL);
-                    if (!response.ok) return;
-                    const data = await response.json();
-                    const rows = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+                    const separator = GOOGLE_SHEET_WEB_APP_URL.includes('?') ? '&' : '?';
+                    const fetchUrl = `${GOOGLE_SHEET_WEB_APP_URL}${separator}t=${Date.now()}`;
+                    const response = await fetch(fetchUrl, {
+                        method: 'GET',
+                        redirect: 'follow'
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const rawText = await response.text();
+                    const data = JSON.parse(rawText);
+                    const rows = normalizeSheetRows(data);
+
                     rows.forEach((row) => {
-                        const rName = row.Nama || row.nama || '';
-                        const rStatus = row.Status || row.status || 'Hadir';
-                        const rWish = row.Ucapan || row.ucapan || '';
-                        if (rName && rWish) {
-                            appendWishCard(rName, rStatus, rWish);
+                        if (row.nama && row.ucapan) {
+                            appendWishCard(row.nama, row.status, row.ucapan);
                         }
                     });
+
+                    if (wishesSyncStatus) {
+                        wishesSyncStatus.classList.add('hidden');
+                    }
                 } catch (err) {
-                    // Silently ignore if GET endpoint is not configured for CORS JSON
+                    console.warn('Warkah sync from Google Sheet failed:', err);
+                    if (wishesSyncStatus) {
+                        wishesSyncStatus.textContent = 'Paparan warkah tempatan (pastikan Web App Google Sheet membenarkan akses "Anyone").';
+                    }
                 }
             }
 
@@ -1423,13 +1525,14 @@
                         rsvpSubmitBtn.textContent = 'Menghantar Pengesahan...';
                     }
 
+                    // Keep original 5 columns first so positional Apps Scripts never shift Ucapan
                     const payload = {
                         Timestamp: new Date().toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur' }),
                         Nama: name,
-                        Jabatan: invitedDept || DEFAULT_DEPARTMENT,
                         Status: status,
                         Bilangan: count,
-                        Ucapan: wish
+                        Ucapan: wish,
+                        Jabatan: invitedDept || DEFAULT_DEPARTMENT
                     };
 
                     try {
