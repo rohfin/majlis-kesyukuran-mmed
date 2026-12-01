@@ -185,6 +185,28 @@
                         class="w-full px-4 py-2.5 rounded-xl bg-white border border-songketDark/40 text-sm text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold">
                 </div>
 
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-songketDark/30 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="scriptUrlInput" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep">
+                            Pautan Google Apps Script (Sync RSVP &amp; Warkah)
+                        </label>
+                        <span id="scriptUrlStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-semibold">
+                            Belum Ditetapkan
+                        </span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+                            class="flex-1 px-3 py-2 rounded-lg bg-white border border-songketDark/40 text-xs font-mono text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold">
+                        <button type="button" id="testScriptUrlBtn"
+                            class="px-3.5 py-2 rounded-lg bg-emeraldDeep hover:bg-emeraldRich text-songketLight text-xs font-semibold cursor-pointer shrink-0">
+                            Uji &amp; Sync
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-emeraldDeep/75 leading-relaxed">
+                        Nota: Untuk paparan semua tetamu di Netlify, pastikan pautan <code class="font-mono bg-white px-1 rounded">https://script.google.com/macros/s/.../exec</code> anda turut ditampal pada pemboleh ubah <code class="font-mono bg-white px-1 rounded">GOOGLE_SCRIPT_URL</code> di dalam fail <code class="font-mono bg-white px-1 rounded">index.html</code>.
+                    </p>
+                </div>
+
                 <div>
                     <label for="defaultDeptInput" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1">
                         Jabatan / Institusi Lalai (Default)
@@ -1181,13 +1203,73 @@
             // ---------------------------------------------------------
             // 5. RSVP & Warkah/Doa Wall (Google Sheets + Local Cache)
             // ---------------------------------------------------------
-            const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-placeholder-mmed-usm/exec';
+            const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx2wKXzOTXvKIfP_tA3Rz8rP88WiFV5wt4wlbaAy63Df7s0yp8pxHZdsPftIhRA4i-m_Q/exec';
             const LOCAL_WISHES_KEY = 'mmed_usm_wishes_v1';
+            const LOCAL_SCRIPT_URL_KEY = 'mmed_usm_script_url_v1';
 
             const rsvpForm = document.getElementById('rsvpForm');
             const rsvpSubmitBtn = document.getElementById('rsvpSubmitBtn');
             const wishesList = document.getElementById('wishesList');
             const refreshWishesBtn = document.getElementById('refreshWishesBtn');
+            const scriptUrlInput = document.getElementById('scriptUrlInput');
+            const scriptUrlStatusBadge = document.getElementById('scriptUrlStatusBadge');
+            const testScriptUrlBtn = document.getElementById('testScriptUrlBtn');
+
+            function getActiveScriptUrl() {
+                // 1. Prefer hardcoded URL in index.html if organizer has pasted their real /exec link
+                if (DEFAULT_GOOGLE_SCRIPT_URL && !DEFAULT_GOOGLE_SCRIPT_URL.includes('placeholder')) {
+                    return DEFAULT_GOOGLE_SCRIPT_URL.trim();
+                }
+                // 2. Otherwise check URL query (?script=...) or organizer localStorage override
+                const queryScript = (urlParams.get('script') || '').trim();
+                if (queryScript && queryScript.startsWith('https://script.google.com/')) {
+                    return queryScript;
+                }
+                try {
+                    const saved = (localStorage.getItem(LOCAL_SCRIPT_URL_KEY) || '').trim();
+                    if (saved && saved.startsWith('https://script.google.com/')) {
+                        return saved;
+                    }
+                } catch (e) {
+                    // Ignore storage error
+                }
+                return '';
+            }
+
+            function updateScriptStatusUI() {
+                const activeUrl = getActiveScriptUrl();
+                if (scriptUrlInput && !scriptUrlInput.value && activeUrl) {
+                    scriptUrlInput.value = activeUrl;
+                }
+                if (scriptUrlStatusBadge) {
+                    if (activeUrl) {
+                        scriptUrlStatusBadge.textContent = 'Disambungkan';
+                        scriptUrlStatusBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-green-100 text-green-800 font-semibold';
+                    } else {
+                        scriptUrlStatusBadge.textContent = 'Perlu URL /exec';
+                        scriptUrlStatusBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-semibold';
+                    }
+                }
+            }
+
+            updateScriptStatusUI();
+
+            if (testScriptUrlBtn && scriptUrlInput) {
+                testScriptUrlBtn.addEventListener('click', () => {
+                    const val = (scriptUrlInput.value || '').trim();
+                    if (!val || !val.startsWith('https://script.google.com/')) {
+                        showToast('Sila masukkan pautan Google Apps Script yang sah (https://script.google.com/macros/s/.../exec).');
+                        return;
+                    }
+                    try {
+                        localStorage.setItem(LOCAL_SCRIPT_URL_KEY, val);
+                    } catch (e) {
+                        // Ignore storage error
+                    }
+                    updateScriptStatusUI();
+                    loadWishesFromSheet(true);
+                });
+            }
 
             function appendWishCard(name, wish, prepend) {
                 if (!wishesList || !name || !wish || !wish.trim()) return;
@@ -1243,8 +1325,46 @@
                 }
             }
 
+            function extractRowsArray(payload) {
+                if (Array.isArray(payload)) return payload;
+                if (!payload || typeof payload !== 'object') return [];
+                const candidateKeys = ['data', 'rows', 'records', 'values', 'items', 'result', 'wishes'];
+                for (let i = 0; i < candidateKeys.length; i++) {
+                    const val = payload[candidateKeys[i]];
+                    if (Array.isArray(val)) return val;
+                }
+                return [];
+            }
+
             function parseSheetRows(payload) {
-                const rows = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.data) ? payload.data : []);
+                const rows = extractRowsArray(payload);
+                if (!rows.length) return 0;
+
+                let addedCount = 0;
+
+                // Handle 2D array format (e.g. sheet.getDataRange().getValues())
+                if (Array.isArray(rows[0])) {
+                    const headers = rows[0].map((h) => String(h || '').toLowerCase().trim());
+                    let nameIdx = headers.findIndex((h) => h.includes('nama') || h.includes('name') || h.includes('tetamu'));
+                    let wishIdx = headers.findIndex((h) => h.includes('ucapan') || h.includes('doa') || h.includes('wish') || h.includes('warkah') || h.includes('mesej'));
+                    const startRow = (nameIdx !== -1 || wishIdx !== -1) ? 1 : 0;
+                    if (nameIdx === -1) nameIdx = 1;
+                    if (wishIdx === -1) wishIdx = 4;
+
+                    for (let r = startRow; r < rows.length; r++) {
+                        const rowArr = rows[r];
+                        if (!Array.isArray(rowArr)) continue;
+                        const nameVal = String(rowArr[nameIdx] || '').trim();
+                        const wishVal = String(rowArr[wishIdx] || '').trim();
+                        if (nameVal && wishVal) {
+                            appendWishCard(nameVal, wishVal, true);
+                            addedCount++;
+                        }
+                    }
+                    return addedCount;
+                }
+
+                // Handle array of row objects
                 rows.forEach((row) => {
                     if (!row || typeof row !== 'object') return;
                     const keys = Object.keys(row);
@@ -1255,57 +1375,87 @@
                         const lower = k.toLowerCase();
                         const val = String(row[k] || '').trim();
                         if (!val) return;
-                        if (lower.includes('nama') || lower.includes('name')) {
+                        if (lower.includes('nama') || lower.includes('name') || lower.includes('tetamu') || lower.includes('pensyarah')) {
                             nameVal = val;
-                        } else if (lower.includes('ucapan') || lower.includes('doa') || lower.includes('wish') || lower.includes('warkah')) {
+                        } else if (lower.includes('ucapan') || lower.includes('doa') || lower.includes('wish') || lower.includes('warkah') || lower.includes('mesej') || lower.includes('catatan')) {
                             wishVal = val;
                         }
                     });
 
+                    // Fallback if column headers in Google Sheet were renamed or shifted
+                    if (nameVal && !wishVal) {
+                        for (let i = 0; i < keys.length; i++) {
+                            const k = keys[i];
+                            const lower = k.toLowerCase();
+                            const val = String(row[k] || '').trim();
+                            if (!val || val === nameVal) continue;
+                            if (lower.includes('tarikh') || lower.includes('time') || lower.includes('stamp') || lower.includes('bilangan') || lower.includes('count')) continue;
+                            if (/^(hadir|tidak dapat hadir|insya-allah, hadir|maaf, tidak dapat hadir|\d+)$/i.test(val)) continue;
+                            wishVal = val;
+                            break;
+                        }
+                    }
+
                     if (nameVal && wishVal) {
                         appendWishCard(nameVal, wishVal, true);
+                        addedCount++;
                     }
                 });
+
+                return addedCount;
             }
 
             function loadWishesFromSheet(manualTrigger) {
                 renderCachedWishes();
 
-                if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('placeholder')) {
+                const activeScriptUrl = getActiveScriptUrl();
+                if (!activeScriptUrl) {
                     if (manualTrigger) {
-                        showToast('Warkah dikemas kini.');
+                        showToast('Pautan Google Apps Script belum ditetapkan dalam kod (GOOGLE_SCRIPT_URL).');
                     }
                     return;
                 }
+
+                const separator = activeScriptUrl.includes('?') ? '&' : '?';
+                const requestUrl = `${activeScriptUrl}${separator}t=${Date.now()}`;
 
                 // JSONP fallback for file:// protocol
                 if (window.location.protocol === 'file:') {
                     const cbName = 'handleSheetWishes_' + Date.now();
                     window[cbName] = function (data) {
-                        parseSheetRows(data);
-                        if (manualTrigger) showToast('Warkah & doa berjaya dimuat semula.');
+                        const count = parseSheetRows(data);
+                        if (manualTrigger) {
+                            showToast(`Sync berjaya (${count} warkah disemak daripada Google Sheet).`);
+                        }
                         delete window[cbName];
                     };
                     const script = document.createElement('script');
-                    script.src = `${GOOGLE_SCRIPT_URL}?callback=${cbName}`;
+                    script.src = `${requestUrl}&callback=${cbName}`;
                     script.onerror = function () {
+                        if (manualTrigger) showToast('Gagal menghubungi Google Sheet.');
                         delete window[cbName];
                     };
                     document.body.appendChild(script);
                     return;
                 }
 
-                fetch(GOOGLE_SCRIPT_URL, { method: 'GET' })
-                    .then((res) => res.json())
-                    .then((data) => {
-                        parseSheetRows(data);
+                fetch(requestUrl, { method: 'GET', redirect: 'follow' })
+                    .then((res) => {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.text();
+                    })
+                    .then((rawText) => {
+                        // Support both pure JSON and JSONP responses
+                        const cleaned = rawText.trim().replace(/^[a-zA-Z0-9_$]+\(([\s\S]*)\);?$/, '$1');
+                        const data = JSON.parse(cleaned);
+                        const count = parseSheetRows(data);
                         if (manualTrigger) {
-                            showToast('Warkah & doa berjaya dimuat semula.');
+                            showToast(`Sync berjaya (${count} warkah disemak daripada Google Sheet).`);
                         }
                     })
                     .catch(() => {
                         if (manualTrigger) {
-                            showToast('Warkah tempatan dipaparkan.');
+                            showToast('Gagal sync Google Sheet. Pastikan Apps Script Access ditetapkan ke "Anyone".');
                         }
                     });
             }
@@ -1356,8 +1506,9 @@
                         showToast(`Terima kasih ${name}! Pengesahan kehadiran anda telah direkodkan.`);
                     };
 
-                    if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('placeholder')) {
-                        fetch(GOOGLE_SCRIPT_URL, {
+                    const activeScriptUrl = getActiveScriptUrl();
+                    if (activeScriptUrl) {
+                        fetch(activeScriptUrl, {
                             method: 'POST',
                             mode: 'no-cors',
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
