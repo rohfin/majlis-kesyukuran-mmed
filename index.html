@@ -141,6 +141,7 @@
     </div>
 
     <!-- Embedded SoundCloud Background Player (Cek Minah Sayang - Instrument) -->
+    <!-- Note: opacity: 0.01 prevents iOS Safari/WebKit from blocking cross-origin media inside zero-opacity iframes -->
     <iframe id="scPlayerFrame"
         title="Muzik Latar Cek Minah Sayang"
         width="300"
@@ -148,15 +149,15 @@
         scrolling="no"
         frameborder="no"
         allow="autoplay; encrypted-media"
-        style="position: fixed; bottom: 16px; left: 16px; width: 300px; height: 166px; opacity: 0; pointer-events: none; z-index: 0;"
-        src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fiful-delta%2Fcek-minah-sayang-instrument&color=%23f97316&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false">
+        style="position: fixed; bottom: 16px; left: 16px; width: 300px; height: 166px; opacity: 0.01; pointer-events: none; z-index: -1;"
+        src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fiful-delta%2Fcek-minah-sayang-instrument&color=%23f97316&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false">
     </iframe>
 
     <!-- Floating Ambient Music Toggle Button (Bottom Left) -->
     <button id="musicToggle" aria-label="Mainkan atau hentikan alunan muzik latar" 
-        class="fixed bottom-5 left-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-emeraldRich/90 border border-songketGold/60 text-songketLight shadow-lg shadow-black/40 backdrop-blur-md hover:bg-emeraldSoft hover:scale-105 transition-all cursor-pointer">
+        class="fixed bottom-5 left-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-emeraldRich/95 border border-songketGold/80 text-songketLight shadow-lg shadow-black/50 backdrop-blur-md hover:bg-emeraldSoft hover:scale-105 transition-all cursor-pointer animate-pulse">
         <span id="musicIcon" class="text-lg">🎵</span>
-        <span id="musicLabel" class="text-xs font-medium tracking-wider uppercase hidden sm:inline">Irama Melayu</span>
+        <span id="musicLabel" class="text-xs font-medium tracking-wider uppercase">Mainkan Muzik</span>
     </button>
 
     <!-- Toast Notification Container (Replaces alert()) -->
@@ -532,7 +533,7 @@
                         </svg>
                         <p id="veilGuestName" class="hidden font-cinzel text-xs sm:text-sm text-songketLight font-semibold tracking-wider mb-1"></p>
                         <p class="font-garamond italic text-base sm:text-lg text-parchment mt-1">
-                            Tatal ke bawah untuk membuka jemputan
+                            Sentuh atau tatal untuk membuka jemputan
                         </p>
                     </div>
                 </div>
@@ -1293,6 +1294,7 @@
 
             if (veilClasp) {
                 veilClasp.addEventListener('click', () => {
+                    tryStartSoundCloud(true);
                     window.scrollTo({ top: 440, behavior: 'smooth' });
                 });
             }
@@ -1605,14 +1607,23 @@
             const scIframe = document.getElementById('scPlayerFrame');
 
             let scWidget = null;
+            let scWidgetReady = false;
             let isPlayingMusic = false;
             let userPausedMusic = false;
+            let hasUserInteracted = false;
             let autoplayRetryTimer = null;
 
             function updateMusicButtonUI(playing) {
                 if (musicIcon) musicIcon.textContent = playing ? '🔊' : '🎵';
                 if (musicLabel) {
-                    musicLabel.textContent = playing ? 'Irama Melayu' : 'Muzik Latar';
+                    musicLabel.textContent = playing ? 'Irama Melayu' : 'Mainkan Muzik';
+                }
+                if (musicToggle) {
+                    if (playing) {
+                        musicToggle.classList.remove('animate-pulse');
+                    } else if (!userPausedMusic) {
+                        musicToggle.classList.add('animate-pulse');
+                    }
                 }
             }
 
@@ -1622,6 +1633,7 @@
                     scWidget = SC.Widget(scIframe);
 
                     scWidget.bind(SC.Widget.Events.READY, () => {
+                        scWidgetReady = true;
                         scWidget.setVolume(90);
                         if (!userPausedMusic) {
                             scWidget.play();
@@ -1652,7 +1664,7 @@
                 }
             }
 
-            function tryStartSoundCloud() {
+            function tryStartSoundCloud(fromDirectGesture) {
                 if (userPausedMusic || isPlayingMusic) return;
                 if (!scWidget) {
                     initSoundCloudWidget();
@@ -1660,17 +1672,20 @@
                 if (scWidget) {
                     try {
                         scWidget.setVolume(90);
+                        // Must call play() synchronously inside user gesture (click/touchend/keydown)
                         scWidget.play();
-                        scWidget.isPaused((paused) => {
-                            if (!paused) {
-                                isPlayingMusic = true;
-                                updateMusicButtonUI(true);
-                                stopAutoplayRetries();
-                                removeAutoplayListeners();
-                            }
-                        });
+                        if (fromDirectGesture && scWidgetReady) {
+                            scWidget.isPaused((paused) => {
+                                if (!paused) {
+                                    isPlayingMusic = true;
+                                    updateMusicButtonUI(true);
+                                    stopAutoplayRetries();
+                                    removeAutoplayListeners();
+                                }
+                            });
+                        }
                     } catch (err) {
-                        // Will retry on READY or next user interaction
+                        // Will retry on READY or next user gesture
                     }
                 }
             }
@@ -1683,11 +1698,13 @@
             }
 
             function handleFirstInteractionUnlock(event) {
+                hasUserInteracted = true;
                 if (event && event.target && musicToggle && musicToggle.contains(event.target)) return;
-                tryStartSoundCloud();
+                tryStartSoundCloud(true);
             }
 
-            const unlockEvents = ['pointerdown', 'touchstart', 'touchmove', 'scroll', 'wheel', 'click', 'keydown'];
+            // Browsers (Chrome, Safari, iOS WebKit) grant cross-origin audio activation on touchend, pointerup, click, and keydown
+            const unlockEvents = ['touchend', 'pointerup', 'click', 'keydown'];
 
             function removeAutoplayListeners() {
                 unlockEvents.forEach((evt) => {
@@ -1701,26 +1718,26 @@
 
             // Attempt immediate autoplay on script execution, DOMContentLoaded, and window load
             initSoundCloudWidget();
-            tryStartSoundCloud();
+            tryStartSoundCloud(false);
 
             let retryAttempts = 0;
             autoplayRetryTimer = setInterval(() => {
                 retryAttempts += 1;
-                if (isPlayingMusic || userPausedMusic || retryAttempts > 12) {
+                if (isPlayingMusic || userPausedMusic || retryAttempts > 16) {
                     stopAutoplayRetries();
                     return;
                 }
-                tryStartSoundCloud();
+                tryStartSoundCloud(hasUserInteracted);
             }, 500);
 
             window.addEventListener('DOMContentLoaded', () => {
                 initSoundCloudWidget();
-                tryStartSoundCloud();
+                tryStartSoundCloud(hasUserInteracted);
             });
 
             window.addEventListener('load', () => {
                 initSoundCloudWidget();
-                tryStartSoundCloud();
+                tryStartSoundCloud(hasUserInteracted);
             });
 
             if (musicToggle) {
