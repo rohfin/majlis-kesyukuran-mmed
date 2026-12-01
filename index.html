@@ -137,8 +137,14 @@
         <div id="scrollProgress" class="h-full bg-gradient-to-r from-songketDark via-songketLight to-songketGold w-0 transition-all duration-100"></div>
     </div>
 
-    <!-- Local Same-Origin Background Music Player (muzik.mp3) -->
-    <audio id="bgAudio" src="muzik.mp3" preload="auto" loop playsinline></audio>
+    <!-- Local Same-Origin Background Music Player (with GitHub/Netlify case & extension fallbacks) -->
+    <audio id="bgAudio" preload="auto" loop playsinline>
+        <source src="./muzik.mp3">
+        <source src="./Muzik.mp3">
+        <source src="./MUZIK.MP3">
+        <source src="./muzik.MP3">
+        <source src="./muzik.mp3.mp3">
+    </audio>
 
     <!-- Floating Ambient Music Toggle Button (Bottom Left) -->
     <button id="musicToggle" aria-label="Mainkan atau hentikan alunan muzik latar" 
@@ -1377,6 +1383,17 @@
 
             let isPlayingMusic = false;
             let userPausedMusic = false;
+            let allSourcesFailed = false;
+
+            if (bgAudio) {
+                const audioSources = bgAudio.querySelectorAll('source');
+                const lastSource = audioSources[audioSources.length - 1];
+                if (lastSource) {
+                    lastSource.addEventListener('error', () => {
+                        allSourcesFailed = true;
+                    });
+                }
+            }
 
             function updateMusicButtonUI(playing) {
                 if (musicIcon) musicIcon.textContent = playing ? '🔊' : '🎵';
@@ -1460,13 +1477,24 @@
                     if (bgAudio.paused) {
                         userPausedMusic = false;
                         bgAudio.volume = 0.85;
+                        if (allSourcesFailed || bgAudio.error) {
+                            allSourcesFailed = false;
+                            bgAudio.load();
+                        }
                         bgAudio.play().then(() => {
                             isPlayingMusic = true;
                             updateMusicButtonUI(true);
                             removeGestureListeners();
                             showToast('Alunan muzik latar dimainkan.');
-                        }).catch(() => {
-                            showToast('Fail muzik.mp3 tidak dapat dimainkan. Pastikan ia berada dalam folder yang sama.');
+                        }).catch((err) => {
+                            const isEditorSandbox = window.location.protocol === 'blob:' || window.location.href.startsWith('about:');
+                            if (isEditorSandbox) {
+                                showToast('Pratonton editor tidak mengandungi muzik.mp3 — ia akan dimainkan di pautan Netlify anda.');
+                            } else if (allSourcesFailed || bgAudio.error || (err && err.name === 'NotSupportedError')) {
+                                showToast('Fail muzik.mp3 tidak ditemui atau format audio tidak disokong oleh pelayar.');
+                            } else {
+                                showToast('Sila tekan butang muzik sekali lagi untuk memulakan audio.');
+                            }
                         });
                     } else {
                         userPausedMusic = true;
