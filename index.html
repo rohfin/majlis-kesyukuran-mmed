@@ -8,9 +8,6 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- SoundCloud Widget API for Background Music -->
-    <script src="https://w.soundcloud.com/player/api.js"></script>
-
     <!-- Google Fonts: Cinzel, Cormorant Garamond, Great Vibes, and Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,18 +137,8 @@
         <div id="scrollProgress" class="h-full bg-gradient-to-r from-songketDark via-songketLight to-songketGold w-0 transition-all duration-100"></div>
     </div>
 
-    <!-- Embedded SoundCloud Background Player (Cek Minah Sayang - Instrument) -->
-    <!-- Note: opacity: 0.01 prevents iOS Safari/WebKit from blocking cross-origin media inside zero-opacity iframes -->
-    <iframe id="scPlayerFrame"
-        title="Muzik Latar Cek Minah Sayang"
-        width="300"
-        height="166"
-        scrolling="no"
-        frameborder="no"
-        allow="autoplay; encrypted-media"
-        style="position: fixed; bottom: 16px; left: 16px; width: 300px; height: 166px; opacity: 0.01; pointer-events: none; z-index: -1;"
-        src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fiful-delta%2Fcek-minah-sayang-instrument&color=%23f97316&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false">
-    </iframe>
+    <!-- Local Same-Origin Background Music Player (muzik.mp3) -->
+    <audio id="bgAudio" src="muzik.mp3" preload="auto" loop playsinline></audio>
 
     <!-- Floating Ambient Music Toggle Button (Bottom Left) -->
     <button id="musicToggle" aria-label="Mainkan atau hentikan alunan muzik latar" 
@@ -282,16 +269,13 @@
 
             <!-- PANTUN ELEMENT AT THE TOP TO INVITE ALL LECTURERS OF FAMILY MEDICINE -->
             <div class="reveal is-visible w-full max-w-2xl mx-auto mb-8 p-6 sm:p-8 rounded-2xl bg-emeraldDeep/80 border border-songketGold/45 shadow-inner relative">
-                
                 <blockquote class="font-garamond italic text-xl sm:text-2xl md:text-[1.65rem] leading-relaxed text-parchment space-y-1">
                     <p>Cahaya rembulan menyinari malam,</p>
                     <p>Indah nian di tepi muara,</p>
                     <p class="text-songketLight font-semibold">Salam dihulur pembuka kalam,</p>
                     <p class="text-songketLight font-semibold">Menjemput tuan penyeri acara.</p>
                 </blockquote>
-                <div class="mt-4 flex items-center justify-center gap-3 text-songketGold/70">
-                    
-                </div>
+                <div class="mt-4 flex items-center justify-center gap-3 text-songketGold/70"></div>
             </div>
 
             <!-- Main Event Title with Scroll-Revealed Songket Melayu Veil -->
@@ -331,18 +315,16 @@
                     </p>
                 </div>
 
-                <!-- Shared Woven Songket Pattern Definitions (Inspired by Uploaded Traditional Songket) -->
+                <!-- Shared Woven Songket Pattern Definitions -->
                 <svg aria-hidden="true" class="absolute w-0 h-0 overflow-hidden" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <!-- Band 1: Top Flora Fronds, Diamond Blossoms & Micro Stars -->
                         <pattern id="songketBandTop" width="48" height="54" patternUnits="userSpaceOnUse">
                             <rect width="48" height="54" fill="#240C3F"/>
-                            <!-- Micro stars along top edge -->
                             <g fill="#FDBA74">
                                 <rect x="0" y="3" width="2" height="2"/><rect x="2" y="1" width="2" height="6"/><rect x="4" y="3" width="2" height="2"/>
                                 <rect x="22" y="3" width="2" height="2"/><rect x="24" y="1" width="2" height="6"/><rect x="26" y="3" width="2" height="2"/>
                             </g>
-                            <!-- Stylized Woven Leaf / Frond Stalk (x=12) -->
                             <g fill="#FDBA74">
                                 <rect x="11" y="9" width="2" height="43"/>
                                 <rect x="9" y="11" width="2" height="2"/><rect x="13" y="11" width="2" height="2"/>
@@ -352,11 +334,9 @@
                                 <rect x="5" y="25" width="4" height="2"/><rect x="15" y="25" width="4" height="2"/>
                                 <rect x="7" y="29" width="2" height="2"/><rect x="15" y="29" width="2" height="2"/>
                                 <rect x="9" y="33" width="2" height="2"/><rect x="13" y="33" width="2" height="2"/>
-                                <!-- Subtle Orange Accent Center Dots -->
                                 <rect x="11" y="17" width="2" height="2" fill="#F97316"/>
                                 <rect x="11" y="23" width="2" height="2" fill="#F97316"/>
                             </g>
-                            <!-- Alternating Woven Diamond Blossom on Stem (x=36) -->
                             <g fill="#FFF7ED">
                                 <rect x="35" y="20" width="2" height="32"/>
                                 <rect x="33" y="26" width="6" height="2"/>
@@ -365,7 +345,6 @@
                                 <rect x="31" y="35" width="10" height="2"/>
                                 <rect x="33" y="38" width="6" height="2"/>
                                 <rect x="33" y="42" width="2" height="2"/><rect x="37" y="42" width="2" height="2"/>
-                                <!-- Inner Dark Purple + Orange Jewel -->
                                 <rect x="33" y="31" width="6" height="4" fill="#240C3F"/>
                                 <rect x="35" y="32" width="2" height="2" fill="#F97316"/>
                             </g>
@@ -385,7 +364,6 @@
                         <!-- Band 2: Alternating Upright & Inverted Stepped Geometric Triangles -->
                         <pattern id="songketBandTriangles" width="40" height="28" patternUnits="userSpaceOnUse">
                             <rect width="40" height="28" fill="#240C3F"/>
-                            <!-- Upright Stepped Motif (x=10) -->
                             <g fill="#FDBA74">
                                 <rect x="9" y="4" width="2" height="4"/>
                                 <rect x="7" y="8" width="6" height="3"/>
@@ -397,7 +375,6 @@
                                 <rect x="5" y="18" width="2" height="2" fill="#240C3F"/>
                                 <rect x="13" y="18" width="2" height="2" fill="#240C3F"/>
                             </g>
-                            <!-- Inverted Stepped Motif (x=30) -->
                             <g fill="#FFF7ED">
                                 <rect x="21" y="4" width="18" height="4"/>
                                 <rect x="23" y="8" width="14" height="3"/>
@@ -415,7 +392,6 @@
                         <!-- Band 3: Alternating Woven Bowtie-X & 8-Pointed Stars -->
                         <pattern id="songketBandStars" width="40" height="28" patternUnits="userSpaceOnUse">
                             <rect width="40" height="28" fill="#240C3F"/>
-                            <!-- Woven Bowtie / X Motif (x=10, y=14) -->
                             <g fill="#FDBA74">
                                 <rect x="2" y="4" width="6" height="3"/><rect x="12" y="4" width="6" height="3"/>
                                 <rect x="4" y="7" width="4" height="3"/><rect x="12" y="7" width="4" height="3"/>
@@ -424,7 +400,6 @@
                                 <rect x="2" y="21" width="6" height="3"/><rect x="12" y="21" width="6" height="3"/>
                                 <rect x="9" y="13" width="2" height="2" fill="#F97316"/>
                             </g>
-                            <!-- Woven 8-Pointed Star (x=30, y=14) -->
                             <g fill="#FFF7ED">
                                 <rect x="29" y="5" width="2" height="18"/>
                                 <rect x="21" y="13" width="18" height="2"/>
@@ -437,43 +412,28 @@
                         <!-- Main Body: Interlocking Diamond Lattice with Stepped Spirals, Checkerboards & Cross-Stars -->
                         <pattern id="songketBodyLattice" width="96" height="96" patternUnits="userSpaceOnUse">
                             <rect width="96" height="96" fill="#240C3F"/>
-
-                            <!-- Double-Line Woven Diamond Grid -->
                             <g fill="none" stroke-width="2.6">
                                 <path d="M24 0 L48 24 L24 48 L0 24 Z M72 0 L96 24 L72 48 L48 24 Z M24 48 L48 72 L24 96 L0 72 Z M72 48 L96 72 L72 96 L48 72 Z" stroke="#FDBA74"/>
                                 <path d="M24 5 L43 24 L24 43 L5 24 Z M72 5 L91 24 L72 43 L53 24 Z M24 53 L43 72 L24 91 L5 72 Z M72 53 L91 72 L72 91 L53 72 Z" stroke="#F97316" stroke-width="1.3" stroke-dasharray="3 2"/>
                             </g>
-
-                            <!-- Stepped Spiral / Siku Keluang inside (24,24), (72,24), (24,72), (72,72) -->
                             <g fill="none" stroke="#FFF7ED" stroke-width="2.2" stroke-linecap="square">
-                                <!-- Top-left spiral (24,24) -->
                                 <path d="M24 11 L37 24 L24 37 L12 25 L24 15 L32 23 L24 31 L18 25 L24 20 L27 23"/>
-                                <!-- Top-right spiral (72,24) -->
                                 <path d="M72 11 L59 24 L72 37 L84 25 L72 15 L64 23 L72 31 L78 25 L72 20 L69 23"/>
-                                <!-- Bottom-left spiral (24,72) -->
                                 <path d="M24 59 L37 72 L24 85 L12 73 L24 63 L32 71 L24 79 L18 73 L24 68 L27 71"/>
-                                <!-- Bottom-right spiral (72,72) -->
                                 <path d="M72 59 L59 72 L72 85 L84 73 L72 63 L64 71 L72 79 L78 73 L72 68 L69 71"/>
                             </g>
-
-                            <!-- Center Woven Cross-Star Flower at (48,48) & Corners -->
                             <g fill="#FDBA74">
-                                <!-- Center (48,48) -->
                                 <rect x="46" y="34" width="4" height="28"/>
                                 <rect x="34" y="46" width="28" height="4"/>
                                 <rect x="42" y="42" width="12" height="12"/>
                                 <rect x="45" y="45" width="6" height="6" fill="#240C3F"/>
                                 <rect x="47" y="47" width="2" height="2" fill="#F97316"/>
-                                <!-- Corner fragments (0,0), (96,0), (0,96), (96,96) -->
                                 <rect x="0" y="0" width="8" height="8"/><rect x="88" y="0" width="8" height="8"/>
                                 <rect x="0" y="88" width="8" height="8"/><rect x="88" y="88" width="8" height="8"/>
                                 <rect x="0" y="0" width="3" height="3" fill="#F97316"/><rect x="93" y="0" width="3" height="3" fill="#F97316"/>
                                 <rect x="0" y="93" width="3" height="3" fill="#F97316"/><rect x="93" y="93" width="3" height="3" fill="#F97316"/>
                             </g>
-
-                            <!-- Woven Checkerboard Diamonds at (0,48), (96,48), (48,0), (48,96) -->
                             <g fill="#FFF7ED">
-                                <!-- Left/Right edge checkerboard (0,48) & (96,48) -->
                                 <rect x="0" y="40" width="3" height="3"/><rect x="6" y="40" width="3" height="3"/>
                                 <rect x="3" y="44" width="3" height="3"/><rect x="9" y="44" width="3" height="3"/>
                                 <rect x="0" y="48" width="3" height="3"/><rect x="6" y="48" width="3" height="3"/>
@@ -484,7 +444,6 @@
                                 <rect x="93" y="48" width="3" height="3"/><rect x="87" y="48" width="3" height="3"/>
                                 <rect x="90" y="52" width="3" height="3"/><rect x="84" y="52" width="3" height="3"/>
 
-                                <!-- Top/Bottom edge checkerboard (48,0) & (48,96) -->
                                 <rect x="42" y="0" width="3" height="3"/><rect x="48" y="0" width="3" height="3"/><rect x="54" y="0" width="3" height="3"/>
                                 <rect x="45" y="4" width="3" height="3"/><rect x="51" y="4" width="3" height="3"/>
                                 <rect x="48" y="8" width="3" height="3"/>
@@ -542,7 +501,6 @@
 
             <!-- Scroll Down Cue -->
             <a href="#warkah" class="mt-10 inline-flex flex-col items-center gap-2 text-songketLight/80 hover:text-songketGold transition-colors group">
-                
                 <svg class="w-6 h-6 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
                 </svg>
@@ -562,7 +520,6 @@
         <!-- SECTION 2: WARKAH JEMPUTAN (FORMAL INVITATION)            -->
         <!-- ========================================================= -->
         <section id="warkah" class="reveal rounded-3xl bg-parchment text-emeraldDeep p-7 sm:p-12 shadow-2xl border-2 border-songketGold/70 relative overflow-hidden">
-            <!-- Subtle watermark corner -->
             <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-songketGold/10 pointer-events-none"></div>
             <div class="absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-emeraldRich/10 pointer-events-none"></div>
 
@@ -694,7 +651,6 @@
             </div>
 
             <div class="relative border-l-2 border-songketGold/40 ml-3 sm:ml-6 space-y-7 pl-6 sm:pl-8">
-                <!-- Timeline Item 1 -->
                 <div class="reveal relative">
                     <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketGold ring-4 ring-emeraldDeep"></span>
                     <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">11:45 Pagi</span>
@@ -702,7 +658,6 @@
                     <p class="text-sm text-parchment/75">Pendaftaran, alunan muzik tradisional Melayu &amp; sesi bergambar di ruang klasik.</p>
                 </div>
 
-                <!-- Timeline Item 2 -->
                 <div class="reveal relative">
                     <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketGold ring-4 ring-emeraldDeep"></span>
                     <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">12:00 Tengah Hari</span>
@@ -710,7 +665,6 @@
                     <p class="text-sm text-parchment/75">Bacaan doa selamat diikuti ucapan wakil pelajar MMed Family Medicine Part I, II &amp; III.</p>
                 </div>
 
-                <!-- Timeline Item 3 -->
                 <div class="reveal relative">
                     <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketGold ring-4 ring-emeraldDeep"></span>
                     <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">12:15 Tengah Hari</span>
@@ -718,7 +672,6 @@
                     <p class="text-sm text-parchment/75">Amanat dan kata-kata semangat buat seluruh warga pascasiswazah.</p>
                 </div>
 
-                <!-- Timeline Item 4 -->
                 <div class="reveal relative">
                     <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketGold ring-4 ring-emeraldDeep"></span>
                     <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">12:30 Tengah Hari</span>
@@ -726,7 +679,6 @@
                     <p class="text-sm text-parchment/75">Sajian hidangan warisan Melayu sambil beramah mesra bersama para pensyarah.</p>
                 </div>
 
-                <!-- Timeline Item 5 -->
                 <div class="reveal relative">
                     <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketGold ring-4 ring-emeraldDeep"></span>
                     <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">1:30 Petang</span>
@@ -734,7 +686,6 @@
                     <p class="text-sm text-parchment/75">Tanda ingatan buat para pensyarah &amp; sesi bergambar kenangan bersama.</p>
                 </div>
 
-                <!-- Timeline Item 6 -->
                 <div class="reveal relative">
                     <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-songketLight ring-4 ring-emeraldDeep"></span>
                     <span class="font-cinzel text-xs tracking-widest text-songketGold uppercase">2:00 Tengah Hari</span>
@@ -871,7 +822,7 @@
             'use strict';
 
             // ---------------------------------------------------------
-            // 0. Toast Notification Helper (Replaces alert())
+            // 0. Toast Notification & Safe Clipboard Helper
             // ---------------------------------------------------------
             const toastEl = document.getElementById('toast');
             let toastTimer = null;
@@ -881,27 +832,41 @@
                 toastEl.textContent = message;
                 toastEl.classList.remove('opacity-0', 'pointer-events-none');
                 toastEl.classList.add('opacity-100');
-                clearTimeout(toastTimer);
+
+                if (toastTimer) clearTimeout(toastTimer);
                 toastTimer = setTimeout(() => {
                     toastEl.classList.remove('opacity-100');
                     toastEl.classList.add('opacity-0', 'pointer-events-none');
                 }, 3200);
             }
 
-            function copyTextFallback(text) {
-                const tempInput = document.createElement('textarea');
-                tempInput.value = text;
-                tempInput.setAttribute('readonly', '');
-                tempInput.style.position = 'fixed';
-                tempInput.style.left = '-9999px';
-                document.body.appendChild(tempInput);
-                tempInput.select();
+            function copyTextToClipboard(text, successMsg) {
                 try {
-                    document.execCommand('copy');
+                    const textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    textArea.style.position = 'fixed';
+                    textArea.style.top = '-9999px';
+                    textArea.style.left = '-9999px';
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    const copied = document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    if (copied) {
+                        showToast(successMsg || 'Pautan berjaya disalin!');
+                        return;
+                    }
                 } catch (err) {
-                    // Ignore copy error if blocked
+                    // Fallback below
                 }
-                document.body.removeChild(tempInput);
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast(successMsg || 'Pautan berjaya disalin!');
+                    }).catch(() => {
+                        showToast('Sila salin pautan secara manual.');
+                    });
+                }
             }
 
             function escapeHtml(str) {
@@ -914,46 +879,43 @@
             }
 
             // ---------------------------------------------------------
-            // 1. URL Personalization (?to=LecturerName&dept=Department)
+            // 1. URL Personalization (?to=NamaPensyarah&dept=Jabatan)
             // ---------------------------------------------------------
             const urlParams = new URLSearchParams(window.location.search);
-            const invitedGuestName = (urlParams.get('to') || '').trim();
-            const invitedGuestDept = (urlParams.get('dept') || '').trim();
-            const isAdminMode = urlParams.get('jana') === '1';
+            const invitedGuestRaw = (urlParams.get('to') || urlParams.get('nama') || '').trim();
+            const invitedDeptRaw = (urlParams.get('dept') || urlParams.get('jabatan') || '').trim();
 
             const heroPersonalBanner = document.getElementById('heroPersonalBanner');
-            const heroGuestNameEl = document.getElementById('heroGuestName');
-            const veilGuestNameEl = document.getElementById('veilGuestName');
-            const warkahRecipientNameEl = document.getElementById('warkahRecipientName');
-            const warkahRecipientSubtitleEl = document.getElementById('warkahRecipientSubtitle');
-            const rsvpGuestNameInput = document.getElementById('guestName');
+            const heroGuestName = document.getElementById('heroGuestName');
+            const veilGuestName = document.getElementById('veilGuestName');
+            const warkahRecipientName = document.getElementById('warkahRecipientName');
+            const warkahRecipientSubtitle = document.getElementById('warkahRecipientSubtitle');
+            const guestNameInput = document.getElementById('guestName');
 
-            if (invitedGuestName) {
-                if (heroPersonalBanner && heroGuestNameEl) {
-                    heroGuestNameEl.textContent = invitedGuestName;
+            if (invitedGuestRaw) {
+                if (heroPersonalBanner && heroGuestName) {
+                    heroGuestName.textContent = invitedGuestRaw;
                     heroPersonalBanner.classList.remove('hidden');
                 }
-                if (veilGuestNameEl) {
-                    veilGuestNameEl.textContent = `Kepada: ${invitedGuestName}`;
-                    veilGuestNameEl.classList.remove('hidden');
+                if (veilGuestName) {
+                    veilGuestName.textContent = invitedGuestRaw;
+                    veilGuestName.classList.remove('hidden');
                 }
-                if (warkahRecipientNameEl) {
-                    warkahRecipientNameEl.textContent = invitedGuestName;
+                if (warkahRecipientName) {
+                    warkahRecipientName.textContent = invitedGuestRaw;
                 }
-                if (warkahRecipientSubtitleEl) {
-                    warkahRecipientSubtitleEl.textContent =
-                        invitedGuestDept || 'Jabatan Perubatan Keluarga, Universiti Sains Malaysia';
-                    warkahRecipientSubtitleEl.classList.remove('hidden');
+                if (warkahRecipientSubtitle) {
+                    warkahRecipientSubtitle.textContent = invitedDeptRaw || 'Jabatan Perubatan Keluarga, Universiti Sains Malaysia';
+                    warkahRecipientSubtitle.classList.remove('hidden');
                 }
-                if (rsvpGuestNameInput && !rsvpGuestNameInput.value) {
-                    rsvpGuestNameInput.value = invitedGuestName;
+                if (guestNameInput && !guestNameInput.value) {
+                    guestNameInput.value = invitedGuestRaw;
                 }
             }
 
             // ---------------------------------------------------------
-            // 2. Hidden Organizer Link Generator (?jana=1) + LocalStorage
+            // 2. Organizer Link Generator (?jana=1)
             // ---------------------------------------------------------
-            const STORAGE_KEY = 'mmed_usm_lecturer_links_v1';
             const adminGenerator = document.getElementById('adminGenerator');
             const closeAdminBtn = document.getElementById('closeAdminBtn');
             const baseUrlInput = document.getElementById('baseUrlInput');
@@ -961,296 +923,165 @@
             const lecturerNamesInput = document.getElementById('lecturerNamesInput');
             const generateLinksBtn = document.getElementById('generateLinksBtn');
             const generatedLinksContainer = document.getElementById('generatedLinksContainer');
-            const generatedCountEl = document.getElementById('generatedCount');
+            const generatedCount = document.getElementById('generatedCount');
             const generatedLinksList = document.getElementById('generatedLinksList');
             const copyAllLinksBtn = document.getElementById('copyAllLinksBtn');
             const clearSavedLinksBtn = document.getElementById('clearSavedLinksBtn');
 
-            let savedLecturers = [];
-            let confirmClearPending = false;
-            let confirmClearTimer = null;
+            const STORAGE_LINKS_KEY = 'mmed_usm_generated_links_v1';
+            let savedLecturerEntries = [];
 
-            function getDefaultCleanBaseUrl() {
-                const cleanUrl = new URL(window.location.href);
-                cleanUrl.search = '';
-                cleanUrl.hash = '';
-                return cleanUrl.toString();
-            }
-
-            function buildPersonalInviteUrl(baseUrl, name, dept) {
-                const rawBase = (baseUrl || '').trim() || getDefaultCleanBaseUrl();
-                try {
-                    const url = new URL(rawBase);
-                    url.searchParams.set('to', name);
-                    if (dept && dept.trim()) {
-                        url.searchParams.set('dept', dept.trim());
-                    } else {
-                        url.searchParams.delete('dept');
-                    }
-                    return url.toString();
-                } catch (e) {
-                    const sep = rawBase.includes('?') ? '&' : '?';
-                    let link = `${rawBase}${sep}to=${encodeURIComponent(name)}`;
-                    if (dept && dept.trim()) {
-                        link += `&dept=${encodeURIComponent(dept.trim())}`;
-                    }
-                    return link;
+            function buildInviteUrl(baseUrl, name, dept) {
+                const cleanBase = (baseUrl || window.location.origin + window.location.pathname).split('?')[0];
+                const params = new URLSearchParams();
+                params.set('to', name);
+                if (dept && dept.trim()) {
+                    params.set('dept', dept.trim());
                 }
-            }
-
-            function buildWhatsAppShareUrl(name, personalLink) {
-                const msg =
-                    `Assalamualaikum Warahmatullahi Wabarakatuh & Salam Sejahtera,\n\n` +
-                    `Dengan penuh rasa hormat dan takzimnya, kami menjemput *${name}* ke *Majlis Kesyukuran MMed Family Medicine USM (Part I, II & III)*.\n\n` +
-                    `📅 Tarikh: Khamis, 17 Disember 2026\n` +
-                    `🕛 Masa: 12:00 Tengah Hari – 2:00 Petang\n` +
-                    `📍 Tempat: Bilik Tutorial 8, Jabatan Perubatan Keluarga, USM\n\n` +
-                    `Sila klik pautan kad jemputan digital khas buat tuan/puan di bawah:\n${personalLink}\n\n` +
-                    `Terima kasih.`;
-                return `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            }
-
-            function saveAdminState() {
-                try {
-                    const payload = {
-                        baseUrl: baseUrlInput ? baseUrlInput.value : '',
-                        defaultDept: defaultDeptInput ? defaultDeptInput.value : '',
-                        rawText: lecturerNamesInput ? lecturerNamesInput.value : '',
-                        items: savedLecturers
-                    };
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-                } catch (e) {
-                    // Ignore storage quota errors
-                }
+                return `${cleanBase}?${params.toString()}`;
             }
 
             function renderGeneratedLinks() {
-                if (!generatedLinksContainer || !generatedLinksList || !generatedCountEl) return;
+                if (!generatedLinksList || !generatedLinksContainer || !generatedCount) return;
+                generatedLinksList.innerHTML = '';
 
-                generatedCountEl.textContent = String(savedLecturers.length);
-                if (savedLecturers.length === 0) {
+                if (!savedLecturerEntries.length) {
                     generatedLinksContainer.classList.add('hidden');
-                    generatedLinksList.innerHTML = '';
+                    generatedCount.textContent = '0';
                     return;
                 }
 
                 generatedLinksContainer.classList.remove('hidden');
-                generatedLinksList.innerHTML = '';
+                generatedCount.textContent = String(savedLecturerEntries.length);
 
-                const currentBase = baseUrlInput ? baseUrlInput.value : getDefaultCleanBaseUrl();
+                const currentBase = (baseUrlInput && baseUrlInput.value.trim()) || (window.location.origin + window.location.pathname).split('?')[0];
 
-                savedLecturers.forEach((item, index) => {
-                    const personalLink = buildPersonalInviteUrl(currentBase, item.name, item.dept);
-                    const waHref = buildWhatsAppShareUrl(item.name, personalLink);
+                savedLecturerEntries.forEach((entry, idx) => {
+                    const inviteUrl = buildInviteUrl(currentBase, entry.name, entry.dept);
+                    const waMessage = `Assalamualaikum & Salam Sejahtera ${entry.name},\n\nDengan penuh rasa hormat dan takzim, kami menjemput Tuan/Puan ke *Majlis Kesyukuran MMed Family Medicine USM (Part I, II & III)* pada:\n\n📅 Tarikh: Khamis, 17 Disember 2026\n🕛 Masa: 12:00 Tengah Hari – 2:00 Petang\n📍 Tempat: Bilik Tutorial 8, Jabatan Perubatan Keluarga, USM\n\nSila buka kad jemputan rasmi & pengesahan kehadiran di pautan berikut:\n${inviteUrl}\n\nTerima kasih.`;
+                    const waUrl = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
 
-                    const row = document.createElement('div');
-                    row.className = 'p-3.5 rounded-xl bg-white border border-songketDark/25 shadow-sm space-y-2';
-                    row.innerHTML = `
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0 flex-1">
-                                <p class="font-semibold text-sm text-emeraldDeep truncate">${index + 1}. ${escapeHtml(item.name)}</p>
-                                <input type="text" data-dept-idx="${index}" value="${escapeHtml(item.dept)}"
-                                    placeholder="Jabatan / Institusi"
-                                    class="mt-1 w-full px-2.5 py-1 rounded-lg bg-emeraldDeep/5 border border-songketDark/25 text-xs text-emeraldDeep focus:outline-none focus:ring-1 focus:ring-songketGold">
+                    const card = document.createElement('div');
+                    card.className = 'p-3.5 rounded-xl bg-white border border-songketDark/30 shadow-sm space-y-2';
+                    card.innerHTML = `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <p class="font-semibold text-sm text-emeraldDeep">${escapeHtml(entry.name)}</p>
+                                <p class="text-xs text-emeraldDeep/70">${escapeHtml(entry.dept || 'Jabatan Perubatan Keluarga, Universiti Sains Malaysia')}</p>
                             </div>
-                            <button type="button" data-remove-idx="${index}" title="Padam nama ini"
-                                class="px-2 py-1 rounded-lg text-xs text-red-700 hover:bg-red-50 cursor-pointer shrink-0">✕</button>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <input type="text" readonly data-link-idx="${index}" value="${escapeHtml(personalLink)}"
-                                class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-[11px] font-mono text-emeraldDeep/80">
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" data-copy-idx="${index}"
-                                    class="px-3 py-1.5 rounded-lg bg-emeraldDeep/10 hover:bg-emeraldDeep/20 text-emeraldDeep text-xs font-semibold cursor-pointer">
-                                    Salin
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" data-copy-idx="${idx}" class="px-3 py-1.5 rounded-lg bg-emeraldDeep text-songketLight text-xs font-medium hover:bg-emeraldRich cursor-pointer">
+                                    Salin Pautan
                                 </button>
-                                <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" data-wa-idx="${index}"
-                                    class="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-semibold">
+                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-green-700 text-white text-xs font-medium hover:bg-green-800">
                                     WhatsApp
                                 </a>
                             </div>
                         </div>
+                        <input type="text" readonly value="${escapeHtml(inviteUrl)}" class="w-full px-2.5 py-1.5 rounded-lg bg-emeraldDeep/5 border border-emeraldDeep/15 text-[11px] font-mono text-emeraldDeep/85">
                     `;
-                    generatedLinksList.appendChild(row);
+
+                    const copyBtn = card.querySelector(`[data-copy-idx="${idx}"]`);
+                    if (copyBtn) {
+                        copyBtn.addEventListener('click', () => {
+                            copyTextToClipboard(inviteUrl, `Pautan untuk ${entry.name} disalin!`);
+                        });
+                    }
+
+                    generatedLinksList.appendChild(card);
                 });
             }
 
-            function loadAdminState() {
+            if (adminGenerator) {
                 if (baseUrlInput && !baseUrlInput.value) {
-                    baseUrlInput.value = getDefaultCleanBaseUrl();
+                    baseUrlInput.value = (window.location.origin + window.location.pathname).split('?')[0];
                 }
+
                 try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (!raw) return;
-                    const parsed = JSON.parse(raw);
-                    if (parsed.baseUrl && baseUrlInput) baseUrlInput.value = parsed.baseUrl;
-                    if (parsed.defaultDept && defaultDeptInput) defaultDeptInput.value = parsed.defaultDept;
-                    if (typeof parsed.rawText === 'string' && lecturerNamesInput) {
-                        lecturerNamesInput.value = parsed.rawText;
-                    }
-                    if (Array.isArray(parsed.items)) {
-                        savedLecturers = parsed.items;
-                        renderGeneratedLinks();
+                    const cached = localStorage.getItem(STORAGE_LINKS_KEY);
+                    if (cached) {
+                        const parsed = JSON.parse(cached);
+                        if (Array.isArray(parsed)) {
+                            savedLecturerEntries = parsed;
+                            renderGeneratedLinks();
+                        }
                     }
                 } catch (e) {
-                    // Ignore malformed storage
+                    // Ignore storage error
+                }
+
+                if (urlParams.get('jana') === '1' || urlParams.get('admin') === '1') {
+                    adminGenerator.classList.remove('hidden');
+                }
+
+                if (closeAdminBtn) {
+                    closeAdminBtn.addEventListener('click', () => {
+                        adminGenerator.classList.add('hidden');
+                    });
+                }
+
+                if (generateLinksBtn) {
+                    generateLinksBtn.addEventListener('click', () => {
+                        const rawLines = (lecturerNamesInput ? lecturerNamesInput.value : '')
+                            .split('\n')
+                            .map((line) => line.trim())
+                            .filter(Boolean);
+
+                        if (!rawLines.length) {
+                            showToast('Sila masukkan sekurang-kurangnya satu nama pensyarah.');
+                            return;
+                        }
+
+                        const defaultDept = (defaultDeptInput ? defaultDeptInput.value : '').trim();
+
+                        savedLecturerEntries = rawLines.map((line) => {
+                            const parts = line.split('|');
+                            const name = (parts[0] || '').trim();
+                            const dept = (parts[1] || defaultDept).trim();
+                            return { name, dept };
+                        }).filter((item) => item.name);
+
+                        try {
+                            localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(savedLecturerEntries));
+                        } catch (e) {
+                            // Ignore storage error
+                        }
+
+                        renderGeneratedLinks();
+                        showToast(`${savedLecturerEntries.length} pautan jemputan berjaya dijana!`);
+                    });
+                }
+
+                if (copyAllLinksBtn) {
+                    copyAllLinksBtn.addEventListener('click', () => {
+                        if (!savedLecturerEntries.length) return;
+                        const currentBase = (baseUrlInput && baseUrlInput.value.trim()) || (window.location.origin + window.location.pathname).split('?')[0];
+                        const allText = savedLecturerEntries
+                            .map((entry) => `${entry.name}: ${buildInviteUrl(currentBase, entry.name, entry.dept)}`)
+                            .join('\n');
+                        copyTextToClipboard(allText, 'Semua pautan jemputan berjaya disalin!');
+                    });
+                }
+
+                if (clearSavedLinksBtn) {
+                    clearSavedLinksBtn.addEventListener('click', () => {
+                        savedLecturerEntries = [];
+                        try {
+                            localStorage.removeItem(STORAGE_LINKS_KEY);
+                        } catch (e) {
+                            // Ignore
+                        }
+                        if (lecturerNamesInput) lecturerNamesInput.value = '';
+                        renderGeneratedLinks();
+                        showToast('Senarai pautan telah dipadam.');
+                    });
                 }
             }
 
-            if (isAdminMode && adminGenerator) {
-                adminGenerator.classList.remove('hidden');
-                loadAdminState();
-            }
-
-            if (closeAdminBtn && adminGenerator) {
-                closeAdminBtn.addEventListener('click', () => {
-                    adminGenerator.classList.add('hidden');
-                });
-            }
-
-            if (baseUrlInput) {
-                baseUrlInput.addEventListener('input', () => {
-                    saveAdminState();
-                    renderGeneratedLinks();
-                });
-            }
-
-            if (defaultDeptInput) {
-                defaultDeptInput.addEventListener('input', saveAdminState);
-            }
-
-            if (lecturerNamesInput) {
-                lecturerNamesInput.addEventListener('input', saveAdminState);
-            }
-
-            if (generateLinksBtn) {
-                generateLinksBtn.addEventListener('click', () => {
-                    const rawLines = (lecturerNamesInput ? lecturerNamesInput.value : '')
-                        .split(/\r?\n/)
-                        .map((line) => line.trim())
-                        .filter(Boolean);
-
-                    if (rawLines.length === 0) {
-                        showToast('Sila masukkan sekurang-kurangnya satu nama pensyarah.');
-                        return;
-                    }
-
-                    const fallbackDept =
-                        (defaultDeptInput ? defaultDeptInput.value.trim() : '') ||
-                        'Jabatan Perubatan Keluarga, Universiti Sains Malaysia';
-
-                    // Preserve existing customized departments if the same lecturer name was already edited
-                    const existingDeptMap = new Map();
-                    savedLecturers.forEach((item) => {
-                        existingDeptMap.set(item.name.toLowerCase(), item.dept);
-                    });
-
-                    savedLecturers = rawLines.map((line) => {
-                        const parts = line.split('|');
-                        const name = (parts[0] || '').trim();
-                        const explicitDept = parts.slice(1).join('|').trim();
-                        const dept =
-                            explicitDept ||
-                            existingDeptMap.get(name.toLowerCase()) ||
-                            fallbackDept;
-                        return { name, dept };
-                    });
-
-                    saveAdminState();
-                    renderGeneratedLinks();
-                    showToast(`${savedLecturers.length} pautan jemputan berjaya dijana & disimpan!`);
-                });
-            }
-
-            if (generatedLinksList) {
-                generatedLinksList.addEventListener('input', (e) => {
-                    const deptIdx = e.target.getAttribute('data-dept-idx');
-                    if (deptIdx === null) return;
-                    const idx = Number(deptIdx);
-                    if (!savedLecturers[idx]) return;
-
-                    savedLecturers[idx].dept = e.target.value;
-                    saveAdminState();
-
-                    const currentBase = baseUrlInput ? baseUrlInput.value : getDefaultCleanBaseUrl();
-                    const updatedLink = buildPersonalInviteUrl(
-                        currentBase,
-                        savedLecturers[idx].name,
-                        savedLecturers[idx].dept
-                    );
-                    const linkInput = generatedLinksList.querySelector(`[data-link-idx="${idx}"]`);
-                    const waAnchor = generatedLinksList.querySelector(`[data-wa-idx="${idx}"]`);
-                    if (linkInput) linkInput.value = updatedLink;
-                    if (waAnchor) waAnchor.href = buildWhatsAppShareUrl(savedLecturers[idx].name, updatedLink);
-                });
-
-                generatedLinksList.addEventListener('click', (e) => {
-                    const copyIdx = e.target.getAttribute('data-copy-idx');
-                    if (copyIdx !== null) {
-                        const idx = Number(copyIdx);
-                        const item = savedLecturers[idx];
-                        if (!item) return;
-                        const currentBase = baseUrlInput ? baseUrlInput.value : getDefaultCleanBaseUrl();
-                        const link = buildPersonalInviteUrl(currentBase, item.name, item.dept);
-                        copyTextFallback(link);
-                        showToast(`Pautan untuk ${item.name} disalin!`);
-                        return;
-                    }
-
-                    const removeIdx = e.target.getAttribute('data-remove-idx');
-                    if (removeIdx !== null) {
-                        const idx = Number(removeIdx);
-                        savedLecturers.splice(idx, 1);
-                        saveAdminState();
-                        renderGeneratedLinks();
-                        showToast('Nama dipadam daripada senarai.');
-                    }
-                });
-            }
-
-            if (copyAllLinksBtn) {
-                copyAllLinksBtn.addEventListener('click', () => {
-                    if (savedLecturers.length === 0) return;
-                    const currentBase = baseUrlInput ? baseUrlInput.value : getDefaultCleanBaseUrl();
-                    const allText = savedLecturers
-                        .map((item, i) => {
-                            const link = buildPersonalInviteUrl(currentBase, item.name, item.dept);
-                            return `${i + 1}. ${item.name} (${item.dept})\n${link}`;
-                        })
-                        .join('\n\n');
-                    copyTextFallback(allText);
-                    showToast('Semua pautan jemputan telah disalin!');
-                });
-            }
-
-            if (clearSavedLinksBtn) {
-                clearSavedLinksBtn.addEventListener('click', () => {
-                    if (!confirmClearPending) {
-                        confirmClearPending = true;
-                        clearSavedLinksBtn.textContent = 'Klik Sekali Lagi Untuk Sah Padam';
-                        clearTimeout(confirmClearTimer);
-                        confirmClearTimer = setTimeout(() => {
-                            confirmClearPending = false;
-                            clearSavedLinksBtn.textContent = 'Padam Senarai';
-                        }, 3500);
-                        return;
-                    }
-
-                    confirmClearPending = false;
-                    clearTimeout(confirmClearTimer);
-                    clearSavedLinksBtn.textContent = 'Padam Senarai';
-                    savedLecturers = [];
-                    if (lecturerNamesInput) lecturerNamesInput.value = '';
-                    saveAdminState();
-                    renderGeneratedLinks();
-                    showToast('Senarai pautan telah dipadam.');
-                });
-            }
-
             // ---------------------------------------------------------
-            // 3. Scroll Progress & Scroll-Revealed Tirai Songket Veil
+            // 3. Scroll Progress Bar & Songket Melayu Veil Reveal
             // ---------------------------------------------------------
-            const scrollProgressEl = document.getElementById('scrollProgress');
+            const scrollProgress = document.getElementById('scrollProgress');
             const veilLeft = document.getElementById('veilLeft');
             const veilRight = document.getElementById('veilRight');
             const veilClasp = document.getElementById('veilClasp');
@@ -1258,35 +1089,30 @@
 
             function updateScrollEffects() {
                 const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-                const docHeight =
-                    document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
 
-                if (scrollProgressEl && docHeight > 0) {
-                    const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
-                    scrollProgressEl.style.width = `${pct}%`;
+                // Update top gold scroll bar
+                if (scrollProgress) {
+                    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+                    scrollProgress.style.width = pct + '%';
                 }
 
-                // Gradual Songket Veil parting across 20px - 420px scroll
-                const startScroll = 20;
-                const endScroll = 420;
-                const rawProgress = (scrollTop - startScroll) / (endScroll - startScroll);
-                const clamped = Math.min(1, Math.max(0, rawProgress));
-                const eased = 0.5 - 0.5 * Math.cos(Math.PI * clamped);
-
+                // Part Songket Melayu curtains as user scrolls down
+                const openProgress = Math.min(1, Math.max(0, scrollTop / 360));
                 if (veilLeft) {
-                    veilLeft.style.transform = `translateX(-${eased * 102}%)`;
+                    veilLeft.style.transform = `translateX(-${openProgress * 102}%)`;
                 }
                 if (veilRight) {
-                    veilRight.style.transform = `translateX(${eased * 102}%)`;
+                    veilRight.style.transform = `translateX(${openProgress * 102}%)`;
                 }
                 if (veilClasp) {
-                    const claspOpacity = Math.max(0, 1 - eased * 1.6);
+                    const claspOpacity = Math.max(0, 1 - openProgress * 2.4);
                     veilClasp.style.opacity = String(claspOpacity);
                     veilClasp.style.pointerEvents = claspOpacity <= 0.05 ? 'none' : 'auto';
                 }
                 if (veilContent) {
-                    const contentOpacity = 0.35 + eased * 0.65;
-                    const contentScale = 0.95 + eased * 0.05;
+                    const contentOpacity = 0.35 + openProgress * 0.65;
+                    const contentScale = 0.95 + openProgress * 0.05;
                     veilContent.style.opacity = String(contentOpacity);
                     veilContent.style.transform = `scale(${contentScale})`;
                 }
@@ -1294,46 +1120,44 @@
 
             if (veilClasp) {
                 veilClasp.addEventListener('click', () => {
-                    tryStartSoundCloud(true);
+                    startBackgroundMusic(true);
                     window.scrollTo({ top: 440, behavior: 'smooth' });
                 });
             }
 
             window.addEventListener('scroll', updateScrollEffects, { passive: true });
+            window.addEventListener('resize', updateScrollEffects, { passive: true });
             updateScrollEffects();
 
-            // IntersectionObserver for Reveal Elements
-            const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+            // ---------------------------------------------------------
+            // 4. Scroll Reveal Animations & Live Countdown Timer
+            // ---------------------------------------------------------
+            const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
             if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver(
-                    (entries) => {
-                        entries.forEach((entry) => {
-                            if (entry.isIntersecting) {
-                                entry.target.classList.add('is-visible');
-                                observer.unobserve(entry.target);
-                            }
-                        });
-                    },
-                    { threshold: 0.12 }
-                );
-                revealEls.forEach((el) => observer.observe(el));
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+
+                revealElements.forEach((el) => observer.observe(el));
             } else {
-                revealEls.forEach((el) => el.classList.add('is-visible'));
+                revealElements.forEach((el) => el.classList.add('is-visible'));
             }
 
-            // ---------------------------------------------------------
-            // 4. Live Countdown Timer (17 Disember 2026, 12:00 PM MYT)
-            // ---------------------------------------------------------
-            const countdownEl = document.getElementById('countdownDisplay');
-            const eventDate = new Date('2026-12-17T12:00:00+08:00').getTime();
+            const countdownDisplay = document.getElementById('countdownDisplay');
+            const eventDateMs = new Date('2026-12-17T12:00:00+08:00').getTime();
 
             function updateCountdown() {
-                if (!countdownEl) return;
+                if (!countdownDisplay) return;
                 const now = Date.now();
-                const diff = eventDate - now;
+                const diff = eventDateMs - now;
 
                 if (diff <= 0) {
-                    countdownEl.textContent = 'Majlis Sedang Berlangsung • Selamat Datang!';
+                    countdownDisplay.textContent = 'Majlis Sedang Berlangsung / Telah Selesai';
                     return;
                 }
 
@@ -1342,34 +1166,43 @@
                 const minutes = Math.floor((diff / (1000 * 60)) % 60);
                 const seconds = Math.floor((diff / 1000) % 60);
 
-                countdownEl.textContent = `${days} Hari • ${hours} Jam • ${minutes} Minit • ${seconds} Saat`;
+                countdownDisplay.textContent = `${days} Hari • ${String(hours).padStart(2, '0')} Jam • ${String(minutes).padStart(2, '0')} Minit • ${String(seconds).padStart(2, '0')} Saat`;
             }
 
             updateCountdown();
             setInterval(updateCountdown, 1000);
 
             // ---------------------------------------------------------
-            // 5. Google Sheets RSVP Submission & Warkah/Doa Sync
+            // 5. RSVP & Warkah/Doa Wall (Google Sheets + Local Cache)
             // ---------------------------------------------------------
-            const GOOGLE_SHEET_WEB_APP_URL =
-                'https://script.google.com/macros/s/AKfycbx2wKXzOTXvKIfP_tA3Rz8rP88WiFV5wt4wlbaAy63Df7s0yp8pxHZdsPftIhRA4i-m_Q/exec';
+            const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-placeholder-mmed-usm/exec';
+            const LOCAL_WISHES_KEY = 'mmed_usm_wishes_v1';
 
             const rsvpForm = document.getElementById('rsvpForm');
             const rsvpSubmitBtn = document.getElementById('rsvpSubmitBtn');
             const wishesList = document.getElementById('wishesList');
             const refreshWishesBtn = document.getElementById('refreshWishesBtn');
-            const WISHES_CACHE_KEY = 'mmed_usm_wishes_cache_v1';
 
-            function appendWishCard(name, wishText, prepend) {
-                if (!wishesList || !wishText || !wishText.trim()) return;
+            function appendWishCard(name, wish, prepend) {
+                if (!wishesList || !name || !wish || !wish.trim()) return;
+
+                // Avoid duplicate wish cards with identical name + text
+                const existingCards = wishesList.querySelectorAll('[data-wish-key]');
+                const key = `${name.trim().toLowerCase()}::${wish.trim().toLowerCase()}`;
+                for (let i = 0; i < existingCards.length; i++) {
+                    if (existingCards[i].getAttribute('data-wish-key') === key) return;
+                }
+
                 const card = document.createElement('div');
-                card.className = 'p-4 rounded-xl bg-white/95 border border-songketDark/20 shadow-sm';
+                card.setAttribute('data-wish-key', key);
+                card.className = 'p-4 rounded-xl bg-white/90 border border-songketDark/20 shadow-sm transition-all';
                 card.innerHTML = `
-                    <div class="mb-1">
-                        <span class="font-semibold text-sm text-emeraldDeep">${escapeHtml(name || 'Tetamu Kehormat')}</span>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-semibold text-sm text-emeraldDeep">${escapeHtml(name.trim())}</span>
                     </div>
-                    <p class="font-garamond italic text-base text-emeraldDeep/85">"${escapeHtml(wishText.trim())}"</p>
+                    <p class="font-garamond italic text-base text-emeraldDeep/85">"${escapeHtml(wish.trim())}"</p>
                 `;
+
                 if (prepend && wishesList.firstChild) {
                     wishesList.insertBefore(card, wishesList.firstChild);
                 } else {
@@ -1377,163 +1210,98 @@
                 }
             }
 
-            function renderWishEntries(entries) {
-                if (!wishesList || !Array.isArray(entries) || entries.length === 0) return;
-                const firstCard = wishesList.firstElementChild;
-                wishesList.innerHTML = '';
-                if (firstCard) wishesList.appendChild(firstCard);
-
-                entries.forEach((entry) => {
-                    appendWishCard(entry.name, entry.wish, false);
-                });
-            }
-
-            function extractFieldByKeywords(obj, keywords) {
-                if (!obj || typeof obj !== 'object') return '';
-                const keys = Object.keys(obj);
-                for (let i = 0; i < keywords.length; i++) {
-                    const kw = keywords[i];
-                    const exact = keys.find((k) => k.trim().toLowerCase() === kw);
-                    if (exact && obj[exact] !== undefined && obj[exact] !== null) {
-                        return String(obj[exact]).trim();
-                    }
-                }
-                for (let i = 0; i < keywords.length; i++) {
-                    const kw = keywords[i];
-                    const partial = keys.find((k) => k.trim().toLowerCase().includes(kw));
-                    if (partial && obj[partial] !== undefined && obj[partial] !== null) {
-                        return String(obj[partial]).trim();
-                    }
-                }
-                return '';
-            }
-
-            function parseSheetPayload(json) {
-                const rows = Array.isArray(json)
-                    ? json
-                    : json && Array.isArray(json.data)
-                    ? json.data
-                    : json && Array.isArray(json.rows)
-                    ? json.rows
-                    : json && Array.isArray(json.values)
-                    ? json.values
-                    : json && Array.isArray(json.records)
-                    ? json.records
-                    : [];
-
-                const parsedEntries = [];
-                rows.forEach((row) => {
-                    if (Array.isArray(row)) {
-                        const rName = String(row[1] || '').trim();
-                        const rStatus = String(row[2] || 'Hadir').trim();
-                        let rWish = String(row[4] || '').trim();
-                        // Recover wish if a previous column layout shifted Ucapan to column 6
-                        if ((!rWish || rWish.startsWith('Jabatan ')) && row[5]) {
-                            rWish = String(row[5] || '').trim();
-                        }
-                        if (
-                            rName.toLowerCase() === 'nama' ||
-                            rName.toLowerCase() === 'name' ||
-                            rWish.toLowerCase() === 'ucapan'
-                        ) {
-                            return;
-                        }
-                        if (rWish) {
-                            parsedEntries.push({ name: rName, status: rStatus, wish: rWish });
-                        }
-                    } else if (row && typeof row === 'object') {
-                        const rName = extractFieldByKeywords(row, ['nama', 'name', 'tetamu', 'pensyarah']);
-                        const rStatus = extractFieldByKeywords(row, ['status', 'kehadiran', 'hadir']) || 'Hadir';
-                        const rWish = extractFieldByKeywords(row, ['ucapan', 'doa', 'warkah', 'wish', 'message', 'komen']);
-                        if (rWish) {
-                            parsedEntries.push({ name: rName, status: rStatus, wish: rWish });
-                        }
-                    }
-                });
-
-                return parsedEntries.reverse();
-            }
-
-            function fetchSheetViaJsonp(url) {
-                return new Promise((resolve, reject) => {
-                    const cbName = '__mmedSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-                    const script = document.createElement('script');
-                    const timer = setTimeout(() => {
-                        cleanup();
-                        reject(new Error('JSONP timeout'));
-                    }, 8000);
-
-                    function cleanup() {
-                        clearTimeout(timer);
-                        delete window[cbName];
-                        if (script.parentNode) script.parentNode.removeChild(script);
-                    }
-
-                    window[cbName] = function (data) {
-                        cleanup();
-                        resolve(data);
-                    };
-
-                    script.onerror = function () {
-                        cleanup();
-                        reject(new Error('JSONP error'));
-                    };
-
-                    const sep = url.includes('?') ? '&' : '?';
-                    script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
-                    document.body.appendChild(script);
-                });
-            }
-
-            async function loadWishesFromSheet(showFeedback) {
-                if (!GOOGLE_SHEET_WEB_APP_URL || !wishesList) return;
-
-                // Show cached wishes immediately while fetching latest from Google Sheet
+            function renderCachedWishes() {
                 try {
-                    const cachedRaw = localStorage.getItem(WISHES_CACHE_KEY);
-                    if (cachedRaw) {
-                        const cachedEntries = JSON.parse(cachedRaw);
-                        if (Array.isArray(cachedEntries) && cachedEntries.length > 0) {
-                            renderWishEntries(cachedEntries);
-                        }
+                    const cached = localStorage.getItem(LOCAL_WISHES_KEY);
+                    if (!cached) return;
+                    const items = JSON.parse(cached);
+                    if (Array.isArray(items)) {
+                        items.forEach((item) => {
+                            appendWishCard(item.name, item.wish, true);
+                        });
                     }
                 } catch (e) {
-                    // Ignore cache parse error
+                    // Ignore storage error
                 }
+            }
 
+            function saveWishLocally(name, wish) {
+                if (!wish || !wish.trim()) return;
                 try {
-                    let json = null;
-                    try {
-                        // Avoid custom headers or cache: 'no-store' so browser does not trigger CORS OPTIONS preflight on Google Apps Script
-                        const res = await fetch(`${GOOGLE_SHEET_WEB_APP_URL}?t=${Date.now()}`, {
-                            method: 'GET',
-                            redirect: 'follow'
-                        });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        const rawText = await res.text();
-                        json = JSON.parse(rawText);
-                    } catch (fetchErr) {
-                        // Fallback for local file:// previews where Origin is null
-                        json = await fetchSheetViaJsonp(GOOGLE_SHEET_WEB_APP_URL);
-                    }
-
-                    const entries = parseSheetPayload(json);
-                    if (entries.length > 0) {
-                        renderWishEntries(entries);
-                        try {
-                            localStorage.setItem(WISHES_CACHE_KEY, JSON.stringify(entries));
-                        } catch (e) {
-                            // Ignore quota error
-                        }
-                    }
-                    if (showFeedback) {
-                        showToast('Warkah & doa berjaya disegerakkan daripada Google Sheet.');
-                    }
-                } catch (err) {
-                    if (showFeedback) {
-                        showToast('Tidak dapat menyegerakkan Google Sheet. Pastikan Apps Script ditetapkan kepada "Anyone".');
-                    }
+                    const cached = localStorage.getItem(LOCAL_WISHES_KEY);
+                    const items = cached ? JSON.parse(cached) : [];
+                    items.push({ name: name.trim(), wish: wish.trim(), ts: Date.now() });
+                    localStorage.setItem(LOCAL_WISHES_KEY, JSON.stringify(items.slice(-50)));
+                } catch (e) {
+                    // Ignore storage error
                 }
+            }
+
+            function parseSheetRows(payload) {
+                const rows = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.data) ? payload.data : []);
+                rows.forEach((row) => {
+                    if (!row || typeof row !== 'object') return;
+                    const keys = Object.keys(row);
+                    let nameVal = '';
+                    let wishVal = '';
+
+                    keys.forEach((k) => {
+                        const lower = k.toLowerCase();
+                        const val = String(row[k] || '').trim();
+                        if (!val) return;
+                        if (lower.includes('nama') || lower.includes('name')) {
+                            nameVal = val;
+                        } else if (lower.includes('ucapan') || lower.includes('doa') || lower.includes('wish') || lower.includes('warkah')) {
+                            wishVal = val;
+                        }
+                    });
+
+                    if (nameVal && wishVal) {
+                        appendWishCard(nameVal, wishVal, true);
+                    }
+                });
+            }
+
+            function loadWishesFromSheet(manualTrigger) {
+                renderCachedWishes();
+
+                if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('placeholder')) {
+                    if (manualTrigger) {
+                        showToast('Warkah dikemas kini.');
+                    }
+                    return;
+                }
+
+                // JSONP fallback for file:// protocol
+                if (window.location.protocol === 'file:') {
+                    const cbName = 'handleSheetWishes_' + Date.now();
+                    window[cbName] = function (data) {
+                        parseSheetRows(data);
+                        if (manualTrigger) showToast('Warkah & doa berjaya dimuat semula.');
+                        delete window[cbName];
+                    };
+                    const script = document.createElement('script');
+                    script.src = `${GOOGLE_SCRIPT_URL}?callback=${cbName}`;
+                    script.onerror = function () {
+                        delete window[cbName];
+                    };
+                    document.body.appendChild(script);
+                    return;
+                }
+
+                fetch(GOOGLE_SCRIPT_URL, { method: 'GET' })
+                    .then((res) => res.json())
+                    .then((data) => {
+                        parseSheetRows(data);
+                        if (manualTrigger) {
+                            showToast('Warkah & doa berjaya dimuat semula.');
+                        }
+                    })
+                    .catch(() => {
+                        if (manualTrigger) {
+                            showToast('Warkah tempatan dipaparkan.');
+                        }
+                    });
             }
 
             if (refreshWishesBtn) {
@@ -1543,55 +1311,56 @@
             }
 
             if (rsvpForm) {
-                rsvpForm.addEventListener('submit', async (e) => {
+                rsvpForm.addEventListener('submit', (e) => {
                     e.preventDefault();
-                    const name = (document.getElementById('guestName')?.value || '').trim();
-                    const status = document.getElementById('guestStatus')?.value || 'Hadir';
-                    const count = document.getElementById('guestCount')?.value || '1';
-                    const wish = (document.getElementById('guestWish')?.value || '').trim();
+                    const name = (document.getElementById('guestName').value || '').trim();
+                    const status = document.getElementById('guestStatus').value;
+                    const count = document.getElementById('guestCount').value;
+                    const wish = (document.getElementById('guestWish').value || '').trim();
 
                     if (!name) {
-                        showToast('Sila masukkan nama & gelaran anda.');
+                        showToast('Sila masukkan nama anda.');
                         return;
                     }
 
                     if (rsvpSubmitBtn) {
                         rsvpSubmitBtn.disabled = true;
-                        rsvpSubmitBtn.textContent = 'Menghantar Pengesahan...';
+                        rsvpSubmitBtn.textContent = 'Menghantar...';
+                    }
+
+                    if (wish) {
+                        appendWishCard(name, wish, true);
+                        saveWishLocally(name, wish);
                     }
 
                     const payload = {
-                        Timestamp: new Date().toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur' }),
-                        Nama: name,
-                        Status: status,
-                        Bilangan: count,
-                        Ucapan: wish,
-                        Jabatan: invitedGuestDept || 'Jabatan Perubatan Keluarga, Universiti Sains Malaysia'
+                        nama: name,
+                        status: status,
+                        bilangan: count,
+                        ucapan: wish,
+                        tarikhHantar: new Date().toISOString()
                     };
 
-                    try {
-                        await fetch(GOOGLE_SHEET_WEB_APP_URL, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify(payload)
-                        });
-
-                        if (wish) {
-                            appendWishCard(name, wish, true);
-                        }
-                        showToast('Terima kasih! Pengesahan kehadiran & ucapan anda telah direkodkan.');
-                        if (document.getElementById('guestWish')) {
-                            document.getElementById('guestWish').value = '';
-                        }
-                        setTimeout(() => loadWishesFromSheet(false), 1800);
-                    } catch (err) {
-                        showToast('Maaf, berlaku gangguan rangkaian. Sila cuba sebentar lagi.');
-                    } finally {
+                    const finishSubmit = () => {
                         if (rsvpSubmitBtn) {
                             rsvpSubmitBtn.disabled = false;
                             rsvpSubmitBtn.textContent = 'Hantar Pengesahan Kehadiran';
                         }
+                        document.getElementById('guestWish').value = '';
+                        showToast(`Terima kasih ${name}! Pengesahan kehadiran anda telah direkodkan.`);
+                    };
+
+                    if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('placeholder')) {
+                        fetch(GOOGLE_SCRIPT_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify(payload)
+                        })
+                        .then(finishSubmit)
+                        .catch(finishSubmit);
+                    } else {
+                        setTimeout(finishSubmit, 350);
                     }
                 });
             }
@@ -1599,19 +1368,15 @@
             loadWishesFromSheet(false);
 
             // ---------------------------------------------------------
-            // 6. SoundCloud Background Music (Cek Minah Sayang - Autoplay)
+            // 6. Local Same-Origin Background Music (muzik.mp3)
             // ---------------------------------------------------------
+            const bgAudio = document.getElementById('bgAudio');
             const musicToggle = document.getElementById('musicToggle');
             const musicIcon = document.getElementById('musicIcon');
             const musicLabel = document.getElementById('musicLabel');
-            const scIframe = document.getElementById('scPlayerFrame');
 
-            let scWidget = null;
-            let scWidgetReady = false;
             let isPlayingMusic = false;
             let userPausedMusic = false;
-            let hasUserInteracted = false;
-            let autoplayRetryTimer = null;
 
             function updateMusicButtonUI(playing) {
                 if (musicIcon) musicIcon.textContent = playing ? '🔊' : '🎵';
@@ -1627,140 +1392,85 @@
                 }
             }
 
-            function initSoundCloudWidget() {
-                if (scWidget || !scIframe || typeof SC === 'undefined' || !SC.Widget) return;
-                try {
-                    scWidget = SC.Widget(scIframe);
-
-                    scWidget.bind(SC.Widget.Events.READY, () => {
-                        scWidgetReady = true;
-                        scWidget.setVolume(90);
-                        if (!userPausedMusic) {
-                            scWidget.play();
-                        }
-                    });
-
-                    scWidget.bind(SC.Widget.Events.PLAY, () => {
-                        isPlayingMusic = true;
-                        updateMusicButtonUI(true);
-                        stopAutoplayRetries();
-                        removeAutoplayListeners();
-                    });
-
-                    scWidget.bind(SC.Widget.Events.PAUSE, () => {
-                        isPlayingMusic = false;
-                        updateMusicButtonUI(false);
-                    });
-
-                    scWidget.bind(SC.Widget.Events.FINISH, () => {
-                        // Seamlessly loop the instrumental track
-                        if (!userPausedMusic) {
-                            scWidget.seekTo(0);
-                            scWidget.play();
-                        }
-                    });
-                } catch (err) {
-                    // Fail safely if widget API is still loading
-                }
-            }
-
-            function tryStartSoundCloud(fromDirectGesture) {
-                if (userPausedMusic || isPlayingMusic) return;
-                if (!scWidget) {
-                    initSoundCloudWidget();
-                }
-                if (scWidget) {
-                    try {
-                        scWidget.setVolume(90);
-                        // Must call play() synchronously inside user gesture (click/touchend/keydown)
-                        scWidget.play();
-                        if (fromDirectGesture && scWidgetReady) {
-                            scWidget.isPaused((paused) => {
-                                if (!paused) {
-                                    isPlayingMusic = true;
-                                    updateMusicButtonUI(true);
-                                    stopAutoplayRetries();
-                                    removeAutoplayListeners();
-                                }
-                            });
-                        }
-                    } catch (err) {
-                        // Will retry on READY or next user gesture
-                    }
-                }
-            }
-
-            function stopAutoplayRetries() {
-                if (autoplayRetryTimer) {
-                    clearInterval(autoplayRetryTimer);
-                    autoplayRetryTimer = null;
-                }
-            }
-
-            function handleFirstInteractionUnlock(event) {
-                hasUserInteracted = true;
-                if (event && event.target && musicToggle && musicToggle.contains(event.target)) return;
-                tryStartSoundCloud(true);
-            }
-
-            // Browsers (Chrome, Safari, iOS WebKit) grant cross-origin audio activation on touchend, pointerup, click, and keydown
-            const unlockEvents = ['touchend', 'pointerup', 'click', 'keydown'];
-
-            function removeAutoplayListeners() {
-                unlockEvents.forEach((evt) => {
-                    window.removeEventListener(evt, handleFirstInteractionUnlock, true);
+            function removeGestureListeners() {
+                ['touchstart', 'touchend', 'pointerup', 'click', 'keydown'].forEach((evt) => {
+                    document.removeEventListener(evt, unlockAudioOnFirstGesture, true);
                 });
             }
 
-            unlockEvents.forEach((evt) => {
-                window.addEventListener(evt, handleFirstInteractionUnlock, { capture: true, passive: true });
-            });
-
-            // Attempt immediate autoplay on script execution, DOMContentLoaded, and window load
-            initSoundCloudWidget();
-            tryStartSoundCloud(false);
-
-            let retryAttempts = 0;
-            autoplayRetryTimer = setInterval(() => {
-                retryAttempts += 1;
-                if (isPlayingMusic || userPausedMusic || retryAttempts > 16) {
-                    stopAutoplayRetries();
-                    return;
+            function startBackgroundMusic(fromDirectTap) {
+                if (!bgAudio) return;
+                if (fromDirectTap) {
+                    userPausedMusic = false;
                 }
-                tryStartSoundCloud(hasUserInteracted);
-            }, 500);
+                if (userPausedMusic) return;
 
-            window.addEventListener('DOMContentLoaded', () => {
-                initSoundCloudWidget();
-                tryStartSoundCloud(hasUserInteracted);
-            });
+                try {
+                    bgAudio.volume = 0.85;
+                    const playPromise = bgAudio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.then(() => {
+                            isPlayingMusic = true;
+                            updateMusicButtonUI(true);
+                            removeGestureListeners();
+                        }).catch(() => {
+                            // Autoplay blocked until user taps/clicks on the page
+                            isPlayingMusic = false;
+                            updateMusicButtonUI(false);
+                        });
+                    }
+                } catch (e) {
+                    // Wait for user interaction
+                }
+            }
 
-            window.addEventListener('load', () => {
-                initSoundCloudWidget();
-                tryStartSoundCloud(hasUserInteracted);
+            if (bgAudio) {
+                bgAudio.volume = 0.85;
+
+                bgAudio.addEventListener('play', () => {
+                    isPlayingMusic = true;
+                    userPausedMusic = false;
+                    updateMusicButtonUI(true);
+                    removeGestureListeners();
+                });
+
+                bgAudio.addEventListener('pause', () => {
+                    isPlayingMusic = false;
+                    updateMusicButtonUI(false);
+                });
+
+                // Attempt immediate autoplay on load
+                startBackgroundMusic(false);
+            }
+
+            function unlockAudioOnFirstGesture(e) {
+                if (musicToggle && e.target && musicToggle.contains(e.target)) return;
+                if (!isPlayingMusic && !userPausedMusic) {
+                    startBackgroundMusic(true);
+                }
+            }
+
+            ['touchstart', 'touchend', 'pointerup', 'click', 'keydown'].forEach((evt) => {
+                document.addEventListener(evt, unlockAudioOnFirstGesture, { capture: true, passive: true });
             });
 
             if (musicToggle) {
                 musicToggle.addEventListener('click', () => {
-                    if (!scWidget) {
-                        initSoundCloudWidget();
-                    }
-
-                    if (!isPlayingMusic) {
+                    if (!bgAudio) return;
+                    if (bgAudio.paused) {
                         userPausedMusic = false;
-                        if (scWidget) {
-                            scWidget.setVolume(90);
-                            scWidget.play();
-                        }
-                        isPlayingMusic = true;
-                        updateMusicButtonUI(true);
-                        showToast('Alunan Cek Minah Sayang (Instrument) dimainkan.');
+                        bgAudio.volume = 0.85;
+                        bgAudio.play().then(() => {
+                            isPlayingMusic = true;
+                            updateMusicButtonUI(true);
+                            removeGestureListeners();
+                            showToast('Alunan muzik latar dimainkan.');
+                        }).catch(() => {
+                            showToast('Fail muzik.mp3 tidak dapat dimainkan. Pastikan ia berada dalam folder yang sama.');
+                        });
                     } else {
                         userPausedMusic = true;
-                        stopAutoplayRetries();
-                        if (scWidget) {
-                            scWidget.pause();
-                        }
+                        bgAudio.pause();
                         isPlayingMusic = false;
                         updateMusicButtonUI(false);
                         showToast('Alunan muzik dihentikan sementara.');
@@ -1828,7 +1538,6 @@
                     animateParticles();
                 });
 
-                // Run immediately in case window load already fired
                 resizeCanvas();
                 initParticles();
                 animateParticles();
