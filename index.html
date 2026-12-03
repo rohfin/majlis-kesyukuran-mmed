@@ -1679,110 +1679,180 @@
                         rsvpSubmitBtn.textContent = 'Menghantar Pengesahan...';
                     }
 
+                    const nowIso = new Date().toISOString();
                     const payload = {
-                        timestamp: new Date().toISOString(),
+                        timestamp: nowIso,
+                        Timestamp: nowIso,
                         nama,
+                        Nama: nama,
+                        NAMA: nama,
+                        name: nama,
+                        Name: nama,
+                        NAME: nama,
+                        namaPenuh: nama,
+                        nama_penuh: nama,
+                        'Nama Penuh': nama,
+                        'nama penuh': nama,
+                        'Nama & Gelaran': nama,
+                        'nama & gelaran': nama,
+                        fullName: nama,
+                        guestName: nama,
                         status,
+                        Status: status,
+                        kehadiran: status,
+                        Kehadiran: status,
+                        'Status Kehadiran': status,
+                        'status kehadiran': status,
                         bilangan,
-                        ucapan
+                        Bilangan: bilangan,
+                        guests: bilangan,
+                        pax: bilangan,
+                        'Bilangan Tetamu': bilangan,
+                        'bilangan tetamu': bilangan,
+                        ucapan,
+                        Ucapan: ucapan,
+                        wish: ucapan,
+                        Wish: ucapan,
+                        doa: ucapan,
+                        Doa: ucapan,
+                        'Ucapan / Doa': ucapan,
+                        'ucapan / doa': ucapan
                     };
 
                     const scriptUrl = getActiveScriptUrl();
 
-                    const finishSubmission = () => {
+                    const finalizeSubmission = (syncedWithSheet) => {
                         if (ucapan) {
                             const updatedCache = [{ nama, ucapan }, ...getCachedWishes()];
                             saveCachedWishes(updatedCache);
                             renderWishesWall(updatedCache);
                         }
-                        if (guestWishInput) guestWishInput.value = '';
+
+                        if (rsvpForm) {
+                            rsvpForm.reset();
+                            if (initialGuest && guestNameInput) {
+                                guestNameInput.value = initialGuest.trim();
+                            }
+                            syncGuestCountAvailability();
+                        }
+
                         if (rsvpSubmitBtn) {
                             rsvpSubmitBtn.disabled = false;
                             rsvpSubmitBtn.textContent = 'Hantar Pengesahan Kehadiran';
                         }
-                        showToast('Terima kasih! Pengesahan kehadiran & warkah anda telah direkodkan.');
-                        setTimeout(() => loadWishesFromSheet(false), 1800);
+
+                        showToast(
+                            syncedWithSheet
+                                ? 'Terima kasih! Pengesahan kehadiran & warkah anda telah direkodkan.'
+                                : 'Pengesahan disimpan secara tempatan.'
+                        );
+
+                        if (syncedWithSheet) {
+                            setTimeout(() => loadWishesFromSheet(false), 1800);
+                        }
                     };
 
-                    if (scriptUrl) {
-                        fetch(scriptUrl, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify(payload)
-                        })
-                            .then(finishSubmission)
-                            .catch(finishSubmission);
-                    } else {
-                        finishSubmission();
+                    if (!scriptUrl) {
+                        finalizeSubmission(false);
+                        return;
                     }
+
+                    // Include parameters in both query string (e.parameter) and JSON body (e.postData.contents)
+                    const queryParams = new URLSearchParams({
+                        nama,
+                        Nama: nama,
+                        name: nama,
+                        Name: nama,
+                        status,
+                        Status: status,
+                        bilangan,
+                        Bilangan: bilangan,
+                        ucapan,
+                        Ucapan: ucapan
+                    });
+                    const separator = scriptUrl.includes('?') ? '&' : '?';
+                    const postUrl = `${scriptUrl}${separator}${queryParams.toString()}`;
+
+                    fetch(postUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8'
+                        },
+                        body: JSON.stringify(payload)
+                    })
+                        .then(() => {
+                            finalizeSubmission(true);
+                        })
+                        .catch(() => {
+                            finalizeSubmission(false);
+                        });
                 });
             }
 
-            // Initial load of wishes from Google Sheet
+            // Initial sync of Warkah & Doa Tetamu from Google Sheet
             loadWishesFromSheet(false);
 
             // ---------------------------------------------------------
             // 8. Ambient Gold-Dust Particle Canvas
             // ---------------------------------------------------------
-            const goldCanvas = document.getElementById('goldDustCanvas');
-            if (goldCanvas && goldCanvas.getContext) {
-                const ctx = goldCanvas.getContext('2d');
+            const canvas = document.getElementById('goldDustCanvas');
+            if (canvas && canvas.getContext) {
+                const ctx = canvas.getContext('2d');
                 let particles = [];
+                let animFrameId = null;
 
-                function resizeGoldCanvas() {
-                    goldCanvas.width = window.innerWidth;
-                    goldCanvas.height = window.innerHeight;
+                function resizeCanvas() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
                 }
 
-                function initGoldParticles() {
-                    const count = Math.min(48, Math.max(18, Math.floor(window.innerWidth / 28)));
+                function initParticles() {
+                    const count = Math.min(45, Math.max(18, Math.floor(window.innerWidth / 32)));
                     particles = Array.from({ length: count }, () => ({
-                        x: Math.random() * goldCanvas.width,
-                        y: Math.random() * goldCanvas.height,
-                        r: Math.random() * 1.8 + 0.6,
-                        vx: (Math.random() - 0.5) * 0.25,
-                        vy: -(Math.random() * 0.35 + 0.12),
-                        alpha: Math.random() * 0.65 + 0.2
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        radius: Math.random() * 1.8 + 0.6,
+                        speedY: -(Math.random() * 0.35 + 0.12),
+                        speedX: (Math.random() - 0.5) * 0.25,
+                        alpha: Math.random() * 0.55 + 0.2
                     }));
                 }
 
                 function animateGoldDust() {
-                    ctx.clearRect(0, 0, goldCanvas.width, goldCanvas.height);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
                     particles.forEach((p) => {
-                        p.x += p.vx;
-                        p.y += p.vy;
+                        p.y += p.speedY;
+                        p.x += p.speedX;
                         if (p.y < -5) {
-                            p.y = goldCanvas.height + 5;
-                            p.x = Math.random() * goldCanvas.width;
+                            p.y = canvas.height + 5;
+                            p.x = Math.random() * canvas.width;
                         }
-                        if (p.x < -5) p.x = goldCanvas.width + 5;
-                        if (p.x > goldCanvas.width + 5) p.x = -5;
+                        if (p.x < -5) p.x = canvas.width + 5;
+                        if (p.x > canvas.width + 5) p.x = -5;
 
                         ctx.beginPath();
-                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
                         ctx.fillStyle = `rgba(253, 186, 116, ${p.alpha})`;
                         ctx.fill();
                     });
-                    requestAnimationFrame(animateGoldDust);
+                    animFrameId = window.requestAnimationFrame(animateGoldDust);
                 }
 
                 window.addEventListener('resize', () => {
-                    resizeGoldCanvas();
-                    initGoldParticles();
+                    resizeCanvas();
+                    initParticles();
                 });
 
                 window.addEventListener('load', () => {
-                    resizeGoldCanvas();
-                    initGoldParticles();
-                    animateGoldDust();
+                    resizeCanvas();
+                    initParticles();
+                    if (!animFrameId) animateGoldDust();
                 });
 
-                if (document.readyState === 'complete') {
-                    resizeGoldCanvas();
-                    initGoldParticles();
-                    animateGoldDust();
-                }
+                resizeCanvas();
+                initParticles();
+                animateGoldDust();
             }
         })();
     </script>
