@@ -1527,7 +1527,7 @@
                 if (Array.isArray(rawRows[0])) {
                     const headers = rawRows[0].map((h) => String(h || '').trim().toLowerCase());
                     const nameIdx = headers.findIndex((h) => h.includes('nama') || h.includes('name'));
-                    const wishIdx = headers.findIndex((h) => h.includes('ucapan') || h.includes('wish') || h.includes('doa') || h.includes('warkah'));
+                    const wishIdx = headers.findIndex((h) => h.includes('ucapan') || h.includes('wish') || h.includes('doa') || h.includes('warkah') || h.includes('mesej') || h.includes('message') || h.includes('catatan'));
 
                     for (let i = 1; i < rawRows.length; i++) {
                         const row = rawRows[i];
@@ -1554,7 +1554,7 @@
                         if (!val) return;
                         if (!nama && (lk.includes('nama') || lk.includes('name'))) {
                             nama = val;
-                        } else if (!ucapan && (lk.includes('ucapan') || lk.includes('wish') || lk.includes('doa') || lk.includes('warkah') || lk.includes('mesej'))) {
+                        } else if (!ucapan && (lk.includes('ucapan') || lk.includes('wish') || lk.includes('doa') || lk.includes('warkah') || lk.includes('mesej') || lk.includes('message') || lk.includes('catatan') || lk.includes('komen'))) {
                             ucapan = val;
                         }
                     });
@@ -1683,6 +1683,7 @@
                     const payload = {
                         timestamp: nowIso,
                         Timestamp: nowIso,
+                        TIMESTAMP: nowIso,
                         nama,
                         Nama: nama,
                         NAMA: nama,
@@ -1699,24 +1700,64 @@
                         guestName: nama,
                         status,
                         Status: status,
+                        STATUS: status,
                         kehadiran: status,
                         Kehadiran: status,
                         'Status Kehadiran': status,
                         'status kehadiran': status,
                         bilangan,
                         Bilangan: bilangan,
+                        BILANGAN: bilangan,
                         guests: bilangan,
                         pax: bilangan,
                         'Bilangan Tetamu': bilangan,
                         'bilangan tetamu': bilangan,
                         ucapan,
                         Ucapan: ucapan,
+                        UCAPAN: ucapan,
                         wish: ucapan,
                         Wish: ucapan,
+                        WISH: ucapan,
+                        wishes: ucapan,
+                        Wishes: ucapan,
                         doa: ucapan,
                         Doa: ucapan,
+                        DOA: ucapan,
+                        warkah: ucapan,
+                        Warkah: ucapan,
+                        WARKAH: ucapan,
+                        mesej: ucapan,
+                        Mesej: ucapan,
+                        MESEJ: ucapan,
+                        message: ucapan,
+                        Message: ucapan,
+                        MESSAGE: ucapan,
+                        catatan: ucapan,
+                        Catatan: ucapan,
+                        CATATAN: ucapan,
+                        notes: ucapan,
+                        Notes: ucapan,
+                        komen: ucapan,
+                        Komen: ucapan,
+                        comment: ucapan,
+                        Comment: ucapan,
+                        guestWish: ucapan,
+                        guest_wish: ucapan,
+                        ucapanDoa: ucapan,
+                        ucapan_doa: ucapan,
                         'Ucapan / Doa': ucapan,
-                        'ucapan / doa': ucapan
+                        'ucapan / doa': ucapan,
+                        'UCAPAN / DOA': ucapan,
+                        'Ucapan/Doa': ucapan,
+                        'ucapan/doa': ucapan,
+                        'Ucapan & Doa': ucapan,
+                        'ucapan & doa': ucapan,
+                        'UCAPAN & DOA': ucapan,
+                        'Ucapan dan Doa': ucapan,
+                        'Doa & Ucapan': ucapan,
+                        'Doa / Ucapan': ucapan,
+                        'Warkah & Doa': ucapan,
+                        'Warkah / Doa': ucapan
                     };
 
                     const scriptUrl = getActiveScriptUrl();
@@ -1758,7 +1799,7 @@
                     }
 
                     // Include parameters in both query string (e.parameter) and JSON body (e.postData.contents)
-                    const queryParams = new URLSearchParams({
+                    const queryObj = {
                         nama,
                         Nama: nama,
                         name: nama,
@@ -1768,8 +1809,25 @@
                         bilangan,
                         Bilangan: bilangan,
                         ucapan,
-                        Ucapan: ucapan
-                    });
+                        Ucapan: ucapan,
+                        UCAPAN: ucapan,
+                        wish: ucapan,
+                        Wish: ucapan,
+                        doa: ucapan,
+                        Doa: ucapan,
+                        mesej: ucapan,
+                        Mesej: ucapan,
+                        message: ucapan,
+                        catatan: ucapan,
+                        Catatan: ucapan,
+                        warkah: ucapan,
+                        Warkah: ucapan
+                    };
+                    if (ucapan.length <= 350) {
+                        queryObj['Ucapan / Doa'] = ucapan;
+                        queryObj['Ucapan & Doa'] = ucapan;
+                    }
+                    const queryParams = new URLSearchParams(queryObj);
                     const separator = scriptUrl.includes('?') ? '&' : '?';
                     const postUrl = `${scriptUrl}${separator}${queryParams.toString()}`;
 
