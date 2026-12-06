@@ -786,28 +786,15 @@
                         class="w-full px-4 py-3 rounded-xl bg-white border border-songketDark/40 text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="guestStatus" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1.5">
-                            Status Kehadiran
-                        </label>
-                        <select id="guestStatus"
-                            class="w-full px-4 py-3 rounded-xl bg-white border border-songketDark/40 text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold">
-                            <option value="Hadir">Insya-Allah, Hadir</option>
-                            <option value="Tidak Dapat Hadir">Maaf, Tidak Dapat Hadir</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label id="guestCountLabel" for="guestCount" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1.5 transition-opacity">
-                            Bilangan Tetamu
-                        </label>
-                        <select id="guestCount"
-                            class="w-full px-4 py-3 rounded-xl bg-white border border-songketDark/40 text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold transition-all">
-                            <option value="1">1 Orang</option>
-                            <option value="2">2 Orang (Bersama Pasangan)</option>
-                            <option value="3">3 Orang</option>
-                        </select>
-                    </div>
+                <div>
+                    <label for="guestStatus" class="block text-xs font-cinzel uppercase tracking-wider font-semibold text-emeraldDeep mb-1.5">
+                        Status Kehadiran
+                    </label>
+                    <select id="guestStatus"
+                        class="w-full px-4 py-3 rounded-xl bg-white border border-songketDark/40 text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-songketGold">
+                        <option value="Hadir">Insya-Allah, Hadir</option>
+                        <option value="Tidak Dapat Hadir">Maaf, Tidak Dapat Hadir</option>
+                    </select>
                 </div>
 
                 <div>
@@ -1474,36 +1461,13 @@
             }
 
             // ---------------------------------------------------------
-            // 8. RSVP Form & Bilangan Tetamu Grey-Out Logic
+            // 8. RSVP Form References
             // ---------------------------------------------------------
             const rsvpForm = document.getElementById('rsvpForm');
             const guestNameInput = document.getElementById('guestName');
             const guestStatusSelect = document.getElementById('guestStatus');
-            const guestCountSelect = document.getElementById('guestCount');
-            const guestCountLabel = document.getElementById('guestCountLabel');
             const guestWishInput = document.getElementById('guestWish');
             const rsvpSubmitBtn = document.getElementById('rsvpSubmitBtn');
-
-            function syncGuestCountState() {
-                if (!guestStatusSelect || !guestCountSelect) return;
-                const isNotAttending = guestStatusSelect.value === 'Tidak Dapat Hadir';
-                guestCountSelect.disabled = isNotAttending;
-
-                if (isNotAttending) {
-                    guestCountSelect.classList.add('bg-gray-200', 'text-gray-400', 'border-gray-300', 'cursor-not-allowed', 'opacity-60');
-                    guestCountSelect.classList.remove('bg-white', 'text-emeraldDeep', 'border-songketDark/40');
-                    if (guestCountLabel) guestCountLabel.classList.add('opacity-50');
-                } else {
-                    guestCountSelect.classList.remove('bg-gray-200', 'text-gray-400', 'border-gray-300', 'cursor-not-allowed', 'opacity-60');
-                    guestCountSelect.classList.add('bg-white', 'text-emeraldDeep', 'border-songketDark/40');
-                    if (guestCountLabel) guestCountLabel.classList.remove('opacity-50');
-                }
-            }
-
-            if (guestStatusSelect) {
-                guestStatusSelect.addEventListener('change', syncGuestCountState);
-                syncGuestCountState();
-            }
 
             // ---------------------------------------------------------
             // 9. Warkah & Doa Tetamu Wall & Google Sheet Sync
@@ -1711,9 +1675,7 @@
 
                     const nama = (guestNameInput && guestNameInput.value.trim()) || '';
                     const status = (guestStatusSelect && guestStatusSelect.value) || 'Hadir';
-                    const bilangan = status === 'Tidak Dapat Hadir'
-                        ? '0'
-                        : ((guestCountSelect && guestCountSelect.value) || '1');
+                    const bilangan = status === 'Tidak Dapat Hadir' ? '0' : '1';
                     const ucapan = (guestWishInput && guestWishInput.value.trim()) || '';
 
                     if (!nama) {
